@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Parla! — Italian Speaking Practice</title>
+    <style>
+      :root {
+        --bg: #f6f4ef;
+        --card: #ffffff;
+        --ink: #23201b;
+        --muted: #6c6459;
+        --line: #e5e0d6;
+        --brand: #12836b;
+        --brand-ink: #0c5f4e;
+        --accent: #d9542b;
+        --good: #1f9d63;
+        --bad: #d0453a;
+        --warn: #b7791f;
+        --chip: #efece4;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.06);
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16181a;
+          --card: #202427;
+          --ink: #eceae5;
+          --muted: #9aa0a6;
+          --line: #303538;
+          --brand: #38c9a6;
+          --brand-ink: #7fe0c8;
+          --accent: #ff7a52;
+          --good: #4cd08a;
+          --bad: #ff6b5e;
+          --warn: #e0a94a;
+          --chip: #2a2f33;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 26px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+      .wrap { max-width: 720px; margin: 0 auto; padding: 18px 16px 96px; }
+      header.app { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+      header.app h1 {
+        font-size: 26px; margin: 0; letter-spacing: -0.02em;
+      }
+      header.app h1 .flag { font-style: normal; }
+      header.app .tag { color: var(--muted); font-size: 13px; }
+      .streak { font-size: 13px; color: var(--muted); white-space: nowrap; }
+      .streak b { color: var(--accent); }
+
+      .tabs { display: flex; gap: 6px; background: var(--chip); padding: 5px; border-radius: 12px; margin: 14px 0 16px; }
+      .tabs button {
+        flex: 1; border: 0; background: transparent; color: var(--muted);
+        font-size: 14px; font-weight: 600; padding: 9px 10px; border-radius: 8px; cursor: pointer;
+        transition: background .15s, color .15s;
+      }
+      .tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+      .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+      select, .seg {
+        background: var(--card); color: var(--ink); border: 1px solid var(--line);
+        border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 600;
+      }
+      .seg { display: inline-flex; padding: 3px; gap: 3px; }
+      .seg button { border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: 13px; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
+      .seg button[aria-pressed="true"] { background: var(--chip); color: var(--ink); }
+      label.field { display: inline-flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+
+      /* Practice card */
+      .prompt { padding: 22px 20px; text-align: center; }
+      .prompt .en { color: var(--muted); font-size: 15px; margin-bottom: 6px; }
+      .prompt .it { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+      .prompt .it.hidden { filter: blur(9px); user-select: none; }
+      .prompt .hint { margin-top: 10px; font-size: 13px; color: var(--muted); min-height: 18px; }
+      .prompt .counter { margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+      .btnrow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 0 16px 18px; }
+      button.act {
+        border: 1px solid var(--line); background: var(--card); color: var(--ink);
+        border-radius: 12px; padding: 11px 15px; font-size: 14px; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 7px; transition: transform .05s, background .15s;
+      }
+      button.act:active { transform: translateY(1px); }
+      button.act.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+      button.act.mic { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button.act.mic.recording { animation: pulse 1.1s infinite; }
+      button.act:disabled { opacity: .45; cursor: not-allowed; }
+      @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(217,84,43,.5); } 50% { box-shadow: 0 0 0 10px rgba(217,84,43,0); } }
+
+      .feedback { margin: 0 16px 18px; padding: 14px 16px; border-radius: 12px; background: var(--chip); display: none; }
+      .feedback.show { display: block; }
+      .score { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+      .score .pct { font-size: 22px; font-weight: 800; }
+      .score .pct.good { color: var(--good); } .score .pct.mid { color: var(--warn); } .score .pct.bad { color: var(--bad); }
+      .score .label { font-size: 13px; color: var(--muted); }
+      .heard { font-size: 15px; }
+      .heard w { display: inline; }
+      .heard .ok { color: var(--good); }
+      .heard .miss { color: var(--bad); text-decoration: line-through; }
+      .heard .extra { color: var(--warn); font-style: italic; }
+      .muted { color: var(--muted); font-size: 13px; }
+
+      /* Chat */
+      .chat { display: flex; flex-direction: column; height: min(62vh, 560px); }
+      .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+      .msg { max-width: 88%; }
+      .msg.user { align-self: flex-end; }
+      .msg.bot { align-self: flex-start; }
+      .bubble { padding: 10px 13px; border-radius: 14px; font-size: 15px; }
+      .msg.user .bubble { background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
+      .msg.bot .bubble { background: var(--chip); color: var(--ink); border-bottom-left-radius: 4px; }
+      .msg .it-line { display: flex; align-items: flex-start; gap: 8px; }
+      .msg .it-line .say { flex: none; margin-top: 1px; cursor: pointer; border: 0; background: transparent; font-size: 15px; line-height: 1; }
+      .msg .en { color: var(--muted); font-size: 12.5px; margin-top: 5px; }
+      .msg .correction { margin-top: 8px; font-size: 12.5px; padding: 7px 10px; border-radius: 9px; background: rgba(183,121,31,.14); color: var(--ink); border: 1px solid rgba(183,121,31,.3); }
+      .msg .correction b { color: var(--warn); }
+      .composer { border-top: 1px solid var(--line); padding: 10px; display: flex; gap: 8px; align-items: flex-end; }
+      .composer textarea {
+        flex: 1; resize: none; border: 1px solid var(--line); border-radius: 12px; background: var(--bg);
+        color: var(--ink); padding: 10px 12px; font-size: 15px; font-family: inherit; max-height: 120px; min-height: 44px;
+      }
+      .composer .cbtn { border: 0; border-radius: 12px; width: 44px; height: 44px; font-size: 18px; cursor: pointer; flex: none; }
+      .composer .cbtn.mic { background: var(--accent); color: #fff; }
+      .composer .cbtn.mic.recording { animation: pulse 1.1s infinite; }
+      .composer .cbtn.send { background: var(--brand); color: #fff; }
+      .typing { align-self: flex-start; color: var(--muted); font-size: 13px; padding: 4px 6px; }
+      .typing.hide { display: none; }
+
+      .notice { padding: 12px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 14px; border: 1px solid var(--line); background: var(--chip); }
+      .notice.warn { border-color: rgba(183,121,31,.4); background: rgba(183,121,31,.12); }
+      .notice.err { border-color: rgba(208,69,58,.4); background: rgba(208,69,58,.12); }
+      .notice b { color: var(--brand-ink); }
+      footer.legal { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
+      a { color: var(--brand-ink); }
+      .hide { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="app">
+        <div>
+          <h1><span class="flag">🇮🇹</span> Parla!</h1>
+          <div class="tag">Italian speaking practice · beginner (A1–A2)</div>
+        </div>
+        <div class="streak">Streak <b id="streak">0</b> · <span id="reps">0</span> reps</div>
+      </header>
+
+      <div class="tabs" role="tablist">
+        <button id="tab-practice" role="tab" aria-selected="true">🎯 Practice</button>
+        <button id="tab-chat" role="tab" aria-selected="false">💬 Conversation</button>
+      </div>
+
+      <div id="compat" class="notice warn hide"></div>
+
+      <!-- ===================== PRACTICE ===================== -->
+      <section id="view-practice">
+        <div class="controls">
+          <label class="field">Topic
+            <select id="category"></select>
+          </label>
+          <label class="field">Mode
+            <span class="seg" id="modeSeg">
+              <button data-mode="listen" aria-pressed="true">Listen &amp; repeat</button>
+              <button data-mode="translate" aria-pressed="false">Translate &amp; speak</button>
+            </span>
+          </label>
+          <label class="field">Speed
+            <select id="rate">
+              <option value="0.7">Slow</option>
+              <option value="0.85" selected>Normal</option>
+              <option value="1">Native</option>
+            </select>
+          </label>
+          <label class="field">Voice
+            <select id="voice"></select>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="prompt">
+            <div class="en" id="p-en">—</div>
+            <div class="it" id="p-it">—</div>
+            <div class="hint" id="p-hint"></div>
+            <div class="counter" id="p-counter"></div>
+          </div>
+
+          <div class="feedback" id="p-feedback">
+            <div class="score">
+              <span class="pct" id="p-pct">0%</span>
+              <span class="label" id="p-label"></span>
+            </div>
+            <div class="heard" id="p-heard"></div>
+          </div>
+
+          <div class="btnrow">
+            <button class="act" id="b-listen">🔊 Listen</button>
+            <button class="act" id="b-slow">🐢 Slow</button>
+            <button class="act" id="b-reveal">👁 Reveal</button>
+            <button class="act mic" id="b-record">🎤 Speak</button>
+            <button class="act primary" id="b-next">Next →</button>
+          </div>
+        </div>
+        <p class="muted" style="text-align:center;margin-top:14px">
+          Tip: press <b>Listen</b>, then <b>Speak</b> and say the phrase. You'll get a word-by-word score.
+        </p>
+      </section>
+
+      <!-- ===================== CONVERSATION ===================== -->
+      <section id="view-chat" class="hide">
+        <div class="controls">
+          <label class="field">Speed
+            <select id="rate2">
+              <option value="0.7">Slow</option>
+              <option value="0.85" selected>Normal</option>
+              <option value="1">Native</option>
+            </select>
+          </label>
+          <label class="field">Autoplay replies
+            <span class="seg" id="autoSeg">
+              <button data-auto="on" aria-pressed="true">On</button>
+              <button data-auto="off" aria-pressed="false">Off</button>
+            </span>
+          </label>
+          <label class="field">Show English
+            <span class="seg" id="engSeg">
+              <button data-eng="on" aria-pressed="true">On</button>
+              <button data-eng="off" aria-pressed="false">Off</button>
+            </span>
+          </label>
+        </div>
+
+        <div id="chat-notice" class="notice hide"></div>
+
+        <div class="card chat">
+          <div class="messages" id="messages"></div>
+          <div class="typing hide" id="typing">Giulia sta scrivendo…</div>
+          <div class="composer">
+            <button class="cbtn mic" id="c-mic" title="Speak in Italian">🎤</button>
+            <textarea id="c-input" rows="1" placeholder="Scrivi o parla in italiano…"></textarea>
+            <button class="cbtn send" id="c-send" title="Send">➤</button>
+          </div>
+        </div>
+        <p class="muted" style="text-align:center;margin-top:14px">
+          Speak or type in Italian. Giulia replies in simple Italian, reads it aloud, and gently corrects you.
+        </p>
+      </section>
+
+      <footer class="legal">
+        Speech features use your browser's built-in speech engine — best in Chrome or Edge (desktop). Progress is saved on this device only.
+      </footer>
+    </div>
+
+    <script>
+      // ------------------------------------------------------------------
+      // Phrase library — CEFR A1–A2, organised for spoken everyday use.
+      // ------------------------------------------------------------------
+      const PHRASES = {
+        "Greetings & basics": [
+          ["Hello! / Hi!", "Ciao!"],
+          ["Good morning.", "Buongiorno."],
+          ["Good evening.", "Buonasera."],
+          ["How are you?", "Come stai?"],
+          ["I'm fine, thanks. And you?", "Sto bene, grazie. E tu?"],
+          ["What's your name?", "Come ti chiami?"],
+          ["My name is Marco.", "Mi chiamo Marco."],
+          ["Nice to meet you.", "Piacere di conoscerti."],
+          ["Please.", "Per favore."],
+          ["Thank you very much.", "Grazie mille."],
+          ["You're welcome.", "Prego."],
+          ["Excuse me.", "Mi scusi."],
+          ["I'm sorry.", "Mi dispiace."],
+          ["See you later!", "A dopo!"],
+          ["Goodbye.", "Arrivederci."],
+        ],
+        "At the restaurant": [
+          ["A table for two, please.", "Un tavolo per due, per favore."],
+          ["The menu, please.", "Il menù, per favore."],
+          ["What do you recommend?", "Cosa mi consiglia?"],
+          ["I would like a pizza.", "Vorrei una pizza."],
+          ["Water, please.", "Dell'acqua, per favore."],
+          ["A coffee, please.", "Un caffè, per favore."],
+          ["Still or sparkling water?", "Acqua naturale o frizzante?"],
+          ["I'm allergic to nuts.", "Sono allergico alle noci."],
+          ["It's delicious!", "È buonissimo!"],
+          ["The bill, please.", "Il conto, per favore."],
+          ["Can I pay by card?", "Posso pagare con la carta?"],
+          ["Enjoy your meal!", "Buon appetito!"],
+        ],
+        "Directions & getting around": [
+          ["Excuse me, where is the station?", "Mi scusi, dov'è la stazione?"],
+          ["Is it far from here?", "È lontano da qui?"],
+          ["Go straight ahead.", "Vada dritto."],
+          ["Turn right.", "Giri a destra."],
+          ["Turn left.", "Giri a sinistra."],
+          ["It's near the square.", "È vicino alla piazza."],
+          ["Where is the bathroom?", "Dov'è il bagno?"],
+          ["I'm looking for the hotel.", "Cerco l'hotel."],
+          ["One ticket, please.", "Un biglietto, per favore."],
+          ["What time is the train?", "A che ora è il treno?"],
+          ["I'm lost.", "Mi sono perso."],
+          ["Can you help me?", "Mi può aiutare?"],
+        ],
+        "Shopping": [
+          ["How much does it cost?", "Quanto costa?"],
+          ["It's too expensive.", "È troppo caro."],
+          ["Do you have a smaller size?", "Ha una taglia più piccola?"],
+          ["Can I try it on?", "Posso provarlo?"],
+          ["I'm just looking, thanks.", "Sto solo guardando, grazie."],
+          ["I'll take it.", "Lo prendo."],
+          ["Do you accept cards?", "Accettate le carte?"],
+          ["A bag, please.", "Una busta, per favore."],
+          ["Where can I find the bread?", "Dove trovo il pane?"],
+          ["A kilo of apples, please.", "Un chilo di mele, per favore."],
+        ],
+        "Small talk": [
+          ["Where are you from?", "Di dove sei?"],
+          ["I'm from the United States.", "Sono degli Stati Uniti."],
+          ["I'm learning Italian.", "Sto imparando l'italiano."],
+          ["I don't understand.", "Non capisco."],
+          ["Can you repeat, please?", "Può ripetere, per favore?"],
+          ["Can you speak more slowly?", "Può parlare più lentamente?"],
+          ["What do you do for work?", "Che lavoro fai?"],
+          ["I like Italy a lot.", "Mi piace molto l'Italia."],
+          ["What's the weather like today?", "Che tempo fa oggi?"],
+          ["It's a beautiful day.", "È una bella giornata."],
+          ["How old are you?", "Quanti anni hai?"],
+          ["I don't speak Italian well.", "Non parlo bene l'italiano."],
+        ],
+        "Numbers, time & days": [
+          ["One, two, three.", "Uno, due, tre."],
+          ["Ten euros.", "Dieci euro."],
+          ["What time is it?", "Che ore sono?"],
+          ["It's three o'clock.", "Sono le tre."],
+          ["Today is Monday.", "Oggi è lunedì."],
+          ["Tomorrow.", "Domani."],
+          ["Yesterday.", "Ieri."],
+          ["In the morning.", "Di mattina."],
+          ["My phone number is...", "Il mio numero è..."],
+          ["What day is it today?", "Che giorno è oggi?"],
+        ],
+      }
+
+      // ------------------------------------------------------------------
+      // Feature detection
+      // ------------------------------------------------------------------
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+      const synth = window.speechSynthesis
+      const hasTTS = !!synth
+      const hasSTT = !!SR
+
+      const compatEl = document.getElementById("compat")
+      if (!hasSTT || !hasTTS) {
+        compatEl.classList.remove("hide")
+        const parts = []
+        if (!hasSTT) parts.push("speech <b>recognition</b> (scoring your voice)")
+        if (!hasTTS) parts.push("speech <b>playback</b> (hearing Italian)")
+        compatEl.innerHTML =
+          "Your browser doesn't support " +
+          parts.join(" and ") +
+          ". For the full experience, use <b>Chrome</b> or <b>Edge</b> on desktop. You can still read, type, and practice."
+      }
+
+      // ------------------------------------------------------------------
+      // Text-to-speech helpers
+      // ------------------------------------------------------------------
+      let voices = []
+      let chosenVoiceURI = localStorage.getItem("parla.voice") || ""
+      function loadVoices() {
+        if (!hasTTS) return
+        voices = synth.getVoices().filter((v) => /it(-|_)/i.test(v.lang) || /^it$/i.test(v.lang))
+        const sel = document.getElementById("voice")
+        sel.innerHTML = ""
+        if (voices.length === 0) {
+          const o = document.createElement("option")
+          o.textContent = "System default"
+          sel.appendChild(o)
+          return
+        }
+        voices.forEach((v) => {
+          const o = document.createElement("option")
+          o.value = v.voiceURI
+          o.textContent = v.name.replace(/\s*\(.*?\)\s*/g, " ").trim()
+          if (v.voiceURI === chosenVoiceURI) o.selected = true
+          sel.appendChild(o)
+        })
+      }
+      if (hasTTS) {
+        loadVoices()
+        synth.onvoiceschanged = loadVoices
+        document.getElementById("voice").addEventListener("change", (e) => {
+          chosenVoiceURI = e.target.value
+          localStorage.setItem("parla.voice", chosenVoiceURI)
+        })
+      }
+      function speak(text, rate) {
+        if (!hasTTS || !text) return
+        synth.cancel()
+        const u = new SpeechSynthesisUtterance(text)
+        u.lang = "it-IT"
+        u.rate = rate || 0.85
+        const v = voices.find((x) => x.voiceURI === chosenVoiceURI) || voices[0]
+        if (v) u.voice = v
+        synth.speak(u)
+      }
+
+      // ------------------------------------------------------------------
+      // Scoring: normalize, tokenize, align (LCS), colour-code words
+      // ------------------------------------------------------------------
+      function normalize(s) {
+        return (s || "")
+          .toLowerCase()
+          .normalize("NFD") // split accented letters into base + combining mark
+          .replace(/[̀-ͯ]/g, "") // remove the combining marks
+          .replace(/[^a-z0-9\s]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+      }
+      function tokens(s) {
+        const n = normalize(s)
+        return n ? n.split(" ") : []
+      }
+      // Longest common subsequence over token arrays → alignment ops.
+      function align(target, said) {
+        const n = target.length, m = said.length
+        const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
+        for (let i = 1; i <= n; i++)
+          for (let j = 1; j <= m; j++)
+            dp[i][j] = target[i - 1] === said[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1])
+        // backtrack
+        let i = n, j = m
+        const ops = []
+        while (i > 0 && j > 0) {
+          if (target[i - 1] === said[j - 1]) { ops.push({ t: "ok", w: target[i - 1] }); i--; j-- }
+          else if (dp[i - 1][j] >= dp[i][j - 1]) { ops.push({ t: "miss", w: target[i - 1] }); i-- }
+          else { ops.push({ t: "extra", w: said[j - 1] }); j-- }
+        }
+        while (i > 0) { ops.push({ t: "miss", w: target[i - 1] }); i-- }
+        while (j > 0) { ops.push({ t: "extra", w: said[j - 1] }); j-- }
+        ops.reverse()
+        const matched = dp[n][m]
+        const pct = n === 0 ? 0 : Math.round((matched / n) * 100)
+        return { ops, pct, matched, total: n }
+      }
+      function renderHeard(ops) {
+        return ops
+          .map((o) => {
+            if (o.t === "ok") return '<w class="ok">' + o.w + "</w>"
+            if (o.t === "miss") return '<w class="miss">' + o.w + "</w>"
+            return '<w class="extra">' + o.w + "</w>"
+          })
+          .join(" ")
+      }
+
+      // ------------------------------------------------------------------
+      // Progress (localStorage)
+      // ------------------------------------------------------------------
+      const store = {
+        get reps() { return +(localStorage.getItem("parla.reps") || 0) },
+        set reps(v) { localStorage.setItem("parla.reps", v) },
+        get streak() { return +(localStorage.getItem("parla.streak") || 0) },
+        set streak(v) { localStorage.setItem("parla.streak", v) },
+        get last() { return localStorage.getItem("parla.last") || "" },
+        set last(v) { localStorage.setItem("parla.last", v) },
+      }
+      function todayStr() { return new Date().toISOString().slice(0, 10) }
+      function bumpStreak() {
+        const t = todayStr()
+        if (store.last === t) return
+        const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10)
+        store.streak = store.last === y ? store.streak + 1 : 1
+        store.last = t
+      }
+      function refreshStats() {
+        document.getElementById("streak").textContent = store.streak
+        document.getElementById("reps").textContent = store.reps
+      }
+      refreshStats()
+
+      // ------------------------------------------------------------------
+      // Tabs
+      // ------------------------------------------------------------------
+      const tabPractice = document.getElementById("tab-practice")
+      const tabChat = document.getElementById("tab-chat")
+      const viewPractice = document.getElementById("view-practice")
+      const viewChat = document.getElementById("view-chat")
+      function selectTab(which) {
+        const chat = which === "chat"
+        tabPractice.setAttribute("aria-selected", String(!chat))
+        tabChat.setAttribute("aria-selected", String(chat))
+        viewPractice.classList.toggle("hide", chat)
+        viewChat.classList.toggle("hide", !chat)
+        if (hasTTS) synth.cancel()
+      }
+      tabPractice.addEventListener("click", () => selectTab("practice"))
+      tabChat.addEventListener("click", () => selectTab("chat"))
+
+      // ==================================================================
+      // PRACTICE MODE
+      // ==================================================================
+      const catSel = document.getElementById("category")
+      Object.keys(PHRASES).forEach((c) => {
+        const o = document.createElement("option")
+        o.value = c; o.textContent = c
+        catSel.appendChild(o)
+      })
+      let mode = "listen" // or "translate"
+      let current = null
+      let order = []
+      let idx = 0
+
+      function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0;[a[i], a[j]] = [a[j], a[i]] } return a }
+      function loadCategory() {
+        const list = PHRASES[catSel.value]
+        order = shuffle(list.map((_, i) => i))
+        idx = 0
+        showPhrase()
+      }
+      function showPhrase() {
+        const list = PHRASES[catSel.value]
+        current = list[order[idx]]
+        const en = document.getElementById("p-en")
+        const it = document.getElementById("p-it")
+        en.textContent = current[0]
+        it.textContent = current[1]
+        // translate mode: hide the Italian until revealed
+        it.classList.toggle("hidden", mode === "translate")
+        document.getElementById("p-hint").textContent =
+          mode === "translate" ? "Say it in Italian, then Reveal to check." : ""
+        document.getElementById("p-counter").textContent = "Phrase " + (idx + 1) + " of " + list.length
+        document.getElementById("p-feedback").classList.remove("show")
+        if (mode === "listen" && hasTTS) speak(current[1], curRate())
+      }
+      function curRate() { return parseFloat(document.getElementById("rate").value) }
+
+      catSel.addEventListener("change", loadCategory)
+      document.getElementById("modeSeg").addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b) return
+        mode = b.dataset.mode
+        ;[...e.currentTarget.children].forEach((c) => c.setAttribute("aria-pressed", String(c === b)))
+        showPhrase()
+      })
+      document.getElementById("b-listen").addEventListener("click", () => speak(current[1], curRate()))
+      document.getElementById("b-slow").addEventListener("click", () => speak(current[1], 0.6))
+      document.getElementById("b-reveal").addEventListener("click", () => {
+        document.getElementById("p-it").classList.remove("hidden")
+        if (hasTTS) speak(current[1], curRate())
+      })
+      document.getElementById("b-next").addEventListener("click", () => {
+        idx = (idx + 1) % PHRASES[catSel.value].length
+        showPhrase()
+      })
+
+      // Recording + scoring
+      const recBtn = document.getElementById("b-record")
+      let recognizer = null
+      let recording = false
+      function stopRec() { if (recognizer) try { recognizer.stop() } catch (e) {} recording = false; recBtn.classList.remove("recording"); recBtn.innerHTML = "🎤 Speak" }
+      recBtn.addEventListener("click", () => {
+        if (!hasSTT) { alert("Speech recognition isn't available in this browser. Try Chrome or Edge on desktop."); return }
+        if (recording) { stopRec(); return }
+        recognizer = new SR()
+        recognizer.lang = "it-IT"
+        recognizer.interimResults = false
+        recognizer.maxAlternatives = 3
+        recording = true
+        recBtn.classList.add("recording")
+        recBtn.innerHTML = "⏹ Stop"
+        // reveal so learner can compare after scoring in translate mode
+        recognizer.onresult = (ev) => {
+          document.getElementById("p-it").classList.remove("hidden")
+          const alts = []
+          for (let i = 0; i < ev.results[0].length; i++) alts.push(ev.results[0][i].transcript)
+          const targetTokens = tokens(current[1])
+          // choose the alternative with the best score
+          let best = null
+          alts.forEach((a) => {
+            const r = align(targetTokens, tokens(a))
+            if (!best || r.pct > best.pct) best = Object.assign(r, { said: a })
+          })
+          renderScore(best)
+          store.reps = store.reps + 1
+          bumpStreak(); refreshStats()
+        }
+        recognizer.onerror = (ev) => {
+          stopRec()
+          const fb = document.getElementById("p-feedback")
+          fb.classList.add("show")
+          document.getElementById("p-pct").textContent = "—"
+          document.getElementById("p-pct").className = "pct"
+          document.getElementById("p-label").textContent =
+            ev.error === "not-allowed" ? "Microphone blocked — allow mic access and try again." : "Didn't catch that — try again."
+          document.getElementById("p-heard").innerHTML = ""
+        }
+        recognizer.onend = stopRec
+        try { recognizer.start() } catch (e) { stopRec() }
+      })
+      function renderScore(r) {
+        const fb = document.getElementById("p-feedback")
+        fb.classList.add("show")
+        const pctEl = document.getElementById("p-pct")
+        pctEl.textContent = r.pct + "%"
+        pctEl.className = "pct " + (r.pct >= 80 ? "good" : r.pct >= 50 ? "mid" : "bad")
+        const label = document.getElementById("p-label")
+        label.textContent = r.pct >= 90 ? "Perfetto! 🎉" : r.pct >= 70 ? "Bravo! Almost there." : r.pct >= 40 ? "Keep practising." : "Let's try that again."
+        document.getElementById("p-heard").innerHTML =
+          '<div class="muted" style="margin-bottom:4px">You said: "' + (r.said || "") + '"</div>' + renderHeard(r.ops)
+      }
+
+      // seed
+      loadCategory()
+
+      // ==================================================================
+      // CONVERSATION MODE (Claude via serverless function)
+      // ==================================================================
+      const messagesEl = document.getElementById("messages")
+      const typingEl = document.getElementById("typing")
+      const chatNotice = document.getElementById("chat-notice")
+      const inputEl = document.getElementById("c-input")
+      let autoplay = true
+      let showEnglish = true
+      let history = [] // {role, content} for the API
+      let sending = false
+
+      function rate2() { return parseFloat(document.getElementById("rate2").value) }
+
+      document.getElementById("autoSeg").addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b) return
+        autoplay = b.dataset.auto === "on"
+        ;[...e.currentTarget.children].forEach((c) => c.setAttribute("aria-pressed", String(c === b)))
+      })
+      document.getElementById("engSeg").addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b) return
+        showEnglish = b.dataset.eng === "on"
+        ;[...e.currentTarget.children].forEach((c) => c.setAttribute("aria-pressed", String(c === b)))
+        document.querySelectorAll("#messages .en").forEach((el) => el.classList.toggle("hide", !showEnglish))
+      })
+
+      function addUserMsg(text) {
+        const d = document.createElement("div")
+        d.className = "msg user"
+        d.innerHTML = '<div class="bubble"></div>'
+        d.querySelector(".bubble").textContent = text
+        messagesEl.appendChild(d)
+        messagesEl.scrollTop = messagesEl.scrollHeight
+      }
+      function addBotMsg(data) {
+        const d = document.createElement("div")
+        d.className = "msg bot"
+        const it = data.reply_it || ""
+        const en = data.reply_en || ""
+        const corr = data.correction || ""
+        const corrIt = data.corrected_it || ""
+        let html = '<div class="bubble"><div class="it-line"><button class="say" title="Play">🔊</button><span class="it-text"></span></div>'
+        if (en) html += '<div class="en' + (showEnglish ? "" : " hide") + '"></div>'
+        if (corr || corrIt) html += '<div class="correction"></div>'
+        html += "</div>"
+        d.innerHTML = html
+        d.querySelector(".it-text").textContent = it
+        if (en) d.querySelector(".en").textContent = en
+        if (corr || corrIt) {
+          const c = d.querySelector(".correction")
+          c.innerHTML = "<b>💡 </b>"
+          c.appendChild(document.createTextNode(corr || "Small fix:"))
+          if (corrIt) {
+            const s = document.createElement("div")
+            s.style.marginTop = "3px"
+            s.innerHTML = "→ "
+            const em = document.createElement("b"); em.textContent = corrIt; em.style.color = "var(--brand-ink)"
+            s.appendChild(em)
+            c.appendChild(s)
+          }
+        }
+        d.querySelector(".say").addEventListener("click", () => speak(it, rate2()))
+        messagesEl.appendChild(d)
+        messagesEl.scrollTop = messagesEl.scrollHeight
+        if (autoplay) speak(it, rate2())
+      }
+
+      async function sendMessage(text) {
+        text = (text || "").trim()
+        if (!text || sending) return
+        sending = true
+        addUserMsg(text)
+        history.push({ role: "user", content: text })
+        inputEl.value = ""
+        inputEl.style.height = "auto"
+        typingEl.classList.remove("hide")
+        chatNotice.classList.add("hide")
+        try {
+          const res = await fetch("/.netlify/functions/chat", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ messages: history }),
+          })
+          const data = await res.json().catch(() => ({}))
+          typingEl.classList.add("hide")
+          if (!res.ok) {
+            showChatError(data.error || "Something went wrong reaching the tutor.")
+            history.pop() // drop the unanswered user turn so retry is clean
+            return
+          }
+          addBotMsg(data)
+          // Store the assistant turn as plain Italian text for context.
+          history.push({ role: "assistant", content: data.reply_it || "" })
+          store.reps = store.reps + 1
+          bumpStreak(); refreshStats()
+        } catch (e) {
+          typingEl.classList.add("hide")
+          showChatError("Couldn't reach the tutor. Check your connection and try again.")
+          history.pop()
+        } finally {
+          sending = false
+        }
+      }
+      function showChatError(msg) {
+        chatNotice.className = "notice err"
+        chatNotice.textContent = msg
+      }
+
+      document.getElementById("c-send").addEventListener("click", () => sendMessage(inputEl.value))
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(inputEl.value) }
+      })
+      inputEl.addEventListener("input", () => {
+        inputEl.style.height = "auto"
+        inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px"
+      })
+
+      // Voice input for chat
+      const cMic = document.getElementById("c-mic")
+      let cRecog = null, cRec = false
+      cMic.addEventListener("click", () => {
+        if (!hasSTT) { alert("Speech recognition isn't available in this browser. Try Chrome or Edge on desktop."); return }
+        if (cRec) { try { cRecog.stop() } catch (e) {} return }
+        cRecog = new SR()
+        cRecog.lang = "it-IT"
+        cRecog.interimResults = true
+        cRec = true
+        cMic.classList.add("recording")
+        let finalText = ""
+        cRecog.onresult = (ev) => {
+          let interim = ""
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript
+            else interim += ev.results[i][0].transcript
+          }
+          inputEl.value = (finalText + interim).trim()
+        }
+        cRecog.onerror = () => {}
+        cRecog.onend = () => {
+          cRec = false; cMic.classList.remove("recording")
+          if (inputEl.value.trim()) sendMessage(inputEl.value)
+        }
+        try { cRecog.start() } catch (e) { cRec = false; cMic.classList.remove("recording") }
+      })
+
+      // Greeting once, when the chat tab is first opened
+      let greeted = false
+      tabChat.addEventListener("click", () => {
+        if (greeted) return
+        greeted = true
+        addBotMsg({
+          reply_it: "Ciao! Sono Giulia. Come ti chiami?",
+          reply_en: "Hi! I'm Giulia. What's your name?",
+          correction: "",
+          corrected_it: "",
+        })
+        // Seed history with the assistant greeting so context flows.
+        history.push({ role: "assistant", content: "Ciao! Sono Giulia. Come ti chiami?" })
+      })
+    </script>
+  </body>
+</html>
