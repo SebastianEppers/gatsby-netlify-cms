@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 import { OAuthClient } from './auth/oauth.js';
 import { SmartbrokerClient } from './broker/client.js';
-import { PaperBroker } from './broker/paperBroker.js';
 import type { Broker } from './broker/types.js';
 import { loadConfig, type Config } from './config.js';
 import { runCycle } from './engine/cycle.js';
 import { log } from './logger.js';
 import { buildSnapshot, renderSnapshot } from './market/snapshot.js';
+import { SimulationBroker } from './sim/broker.js';
+import { Ledger } from './sim/ledger.js';
+import { PredictionLog } from './sim/predictions.js';
+import { startDashboard } from './web/server.js';
 
 const LIVE_FLAG = '--i-understand-this-trades-real-money';
 
@@ -21,6 +24,9 @@ smartbroker-agent-bot
   discover [paths...]       Probe the API for working endpoint paths
   run [--dry-run]           Run one analysis + trading cycle
   loop [--dry-run]          Run a cycle every BOT_INTERVAL_MINUTES
+  dashboard [--loop]        Serve the simulation dashboard on DASHBOARD_PORT
+  scorecard                 Print how each agent's calls have actually done
+  sim-reset [--yes]         Wipe the simulated book and start over
 
 Live trading additionally requires TRADING_MODE=live and ${LIVE_FLAG}.
 `.trim();
@@ -60,6 +66,16 @@ async function main() {
             : 'none — run `login`'
         }`,
       );
+      if (cfg.trading.mode === 'paper') {
+        const ledger = new Ledger(cfg.stateDir, cfg.sim.initialCash, cfg.sim.currency);
+        const state = ledger.snapshot();
+        console.log(
+          `Sim book:    ${ledger.totalValue().toFixed(2)} ${ledger.currency} ` +
+            `(${ledger.returnPct() >= 0 ? '+' : ''}${ledger.returnPct().toFixed(2)}%), ` +
+            `${ledger.positions().length} position(s), ${state.fills.length} fill(s), ` +
+            `${state.equityCurve.length} cycle(s) since ${state.startedAt.slice(0, 10)}`,
+        );
+      }
       return;
     }
 
@@ -74,7 +90,8 @@ async function main() {
     }
 
     case 'snapshot': {
-      const broker = new SmartbrokerClient(cfg, oauth);
+      // Uses whichever book the agents will see, so this is exactly their input.
+      const { broker } = prepare(cfg, oauth, args);
       const accounts = await broker.listAccounts();
       const account = accounts.find((a) => a.id === cfg.broker.accountId) ?? accounts[0];
       if (!account) throw new Error('No accounts available.');
@@ -94,23 +111,80 @@ async function main() {
 
     case 'loop': {
       const { broker, dryRun } = prepare(cfg, oauth, args);
-      const intervalMs = cfg.trading.intervalMinutes * 60_000;
-      log.info(`Looping every ${cfg.trading.intervalMinutes} minute(s). Ctrl-C to stop.`);
-      for (;;) {
-        try {
-          await runCycle(cfg, broker, oauth, { dryRun });
-        } catch (err) {
-          // One bad cycle (a broker blip, a refused agent turn) should not end
-          // the loop — log it and try again on the next tick.
-          log.error(`Cycle failed: ${(err as Error).message}`);
-        }
-        await new Promise((r) => setTimeout(r, intervalMs));
+      await loop(cfg, broker, oauth, dryRun);
+      return;
+    }
+
+    case 'dashboard': {
+      const { broker } = prepare(cfg, oauth, args);
+      if (!(broker instanceof SimulationBroker)) {
+        throw new Error('The dashboard is for the simulation phase. Set TRADING_MODE=paper.');
       }
+      startDashboard({ cfg, broker, oauth });
+      if (args.includes('--loop')) {
+        // Serve the UI and run the schedule in the same process, so a weeks-long
+        // simulation is one command rather than two terminals kept in sync.
+        await loop(cfg, broker, oauth, args.includes('--dry-run'));
+      } else {
+        log.info('Serving the dashboard only. Add --loop to also run cycles on a schedule.');
+        await new Promise(() => {});
+      }
+      return;
+    }
+
+    case 'scorecard': {
+      const { scores } = new PredictionLog(cfg.stateDir).evaluate(cfg.sim.horizonDays);
+      if (scores.length === 0) {
+        console.log('No calls have been scored yet. Each opinion resolves after');
+        console.log(`${cfg.sim.horizonDays} trading days, so run a few cycles and come back.`);
+        return;
+      }
+      console.log(`Agent scorecard — ${cfg.sim.horizonDays}-day horizon\n`);
+      console.log('agent                 scored  pending   right   avg ret   conv-wtd   high-conv');
+      for (const s of scores) {
+        console.log(
+          s.agentName.padEnd(22) +
+            String(s.resolved).padStart(6) +
+            String(s.pending).padStart(9) +
+            `${(s.hitRate * 100).toFixed(0)}%`.padStart(8) +
+            `${s.avgSignedReturnPct >= 0 ? '+' : ''}${s.avgSignedReturnPct.toFixed(2)}%`.padStart(10) +
+            `${s.convictionWeightedReturnPct >= 0 ? '+' : ''}${s.convictionWeightedReturnPct.toFixed(2)}%`.padStart(11) +
+            `${(s.highConvictionHitRate * 100).toFixed(0)}%`.padStart(12),
+        );
+      }
+      return;
+    }
+
+    case 'sim-reset': {
+      if (!args.includes('--yes')) {
+        throw new Error('This wipes the simulated book, its fills and its equity curve. Re-run with --yes.');
+      }
+      const { broker } = prepare(cfg, oauth, args);
+      if (!(broker instanceof SimulationBroker)) throw new Error('Nothing to reset outside paper mode.');
+      broker.ledger.reset(cfg.sim.initialCash, cfg.sim.currency);
+      log.info(`Simulated book reset to ${cfg.sim.initialCash} ${cfg.sim.currency}.`);
+      log.info('The prediction log and journal were left alone — delete .state/ to clear those too.');
+      return;
     }
 
     default:
       console.error(`Unknown command "${command}".\n\n${USAGE}`);
       process.exitCode = 1;
+  }
+}
+
+async function loop(cfg: Config, broker: Broker, oauth: OAuthClient, dryRun: boolean): Promise<never> {
+  const intervalMs = cfg.trading.intervalMinutes * 60_000;
+  log.info(`Running a cycle every ${cfg.trading.intervalMinutes} minute(s). Ctrl-C to stop.`);
+  for (;;) {
+    try {
+      await runCycle(cfg, broker, oauth, { dryRun });
+    } catch (err) {
+      // One bad cycle (a broker blip, a refused agent turn) should not end a
+      // simulation that is meant to run for weeks.
+      log.error(`Cycle failed: ${(err as Error).message}`);
+    }
+    await new Promise((r) => setTimeout(r, intervalMs));
   }
 }
 
@@ -130,8 +204,8 @@ function prepare(cfg: Config, oauth: OAuthClient, args: string[]): { broker: Bro
     log.warn('LIVE MODE — orders will be sent to Smartbroker+.');
     return { broker: client, dryRun };
   }
-  log.info('Paper mode — market data is live, orders are simulated.');
-  return { broker: new PaperBroker(client), dryRun };
+  log.info('Simulation mode — live market data, simulated book, nothing sent to the broker.');
+  return { broker: new SimulationBroker(client, cfg), dryRun };
 }
 
 /**

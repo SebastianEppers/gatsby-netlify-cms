@@ -4,9 +4,39 @@ A trading bot for the Smartbroker+ REST API where the analysis is done by a pane
 LLM agents with deliberately different temperaments, and every order they propose has
 to survive a deterministic risk engine before it reaches the broker.
 
+It is built around a **simulation phase**: the bot trades a simulated book against live
+market prices for weeks, scores every agent's calls against what actually happened, and
+shows the results in a local dashboard — so the tuning happens before any real money moves.
+
 > **This is not investment advice, and it is not a finished trading system.** It places
-> orders based on the output of a language model. It ships in paper mode, and it should
+> orders based on the output of a language model. It ships in simulation mode, and it should
 > stay there until you have watched it for a long time and understand every limit below.
+
+<!-- Screenshot: run `npm run dashboard` and see http://127.0.0.1:4173 -->
+
+## What "learning" means here — and what it doesn't
+
+The simulation phase will not change the models' weights. Nothing here fine-tunes anything,
+and an agent does not accumulate skill by trading. What it actually does is narrower and
+more useful:
+
+- **Every opinion is scored.** Each agent's stance on each instrument is logged with the
+  price at the time, then measured against what that instrument did `SIM_HORIZON_DAYS`
+  later. After a few weeks you can see which seats on the panel are earning their tokens.
+- **Each agent sees its own record.** Once an agent has at least five scored calls, its hit
+  rate and conviction calibration are fed into its next prompt. That is in-context
+  adjustment within a cycle, not learning across cycles — useful mainly for pulling
+  conviction numbers back toward honesty.
+- **You do the actual tuning.** The scorecard is a measurement instrument for *you*: drop a
+  persona that is consistently wrong, reweight the portfolio manager's prompt, tighten
+  `RISK_MIN_CONSENSUS`, shorten the horizon. That loop — read the scorecard, edit
+  `src/agents/personas.ts`, run another week — is where the improvement comes from.
+
+Two honest caveats about the numbers. A few weeks of cycles is a **small sample dominated by
+whatever the market did in that window** — a bull run makes the Bull look brilliant and says
+nothing about its skill. And the panel is scored on *opinions*, while the portfolio is
+driven by the portfolio manager's *decisions*; the equity curve and the scorecard can
+disagree, and when they do, the equity curve is the one that pays.
 
 ---
 
@@ -58,7 +88,13 @@ Three consequences:
                     ║  order count, consensus floor           ║
                     ╚═════════════════════════════════════════╝
                                       │
-                        paper fill  ◀─┴─▶  live order + JSONL audit trail
+                simulated fill  ◀─────┴─────▶  live order
+                        │
+                        ▼
+        ledger (cash, positions, equity curve) + prediction log
+                        │
+                        ▼
+        dashboard  ·  agent scorecard  ·  JSONL audit trail
 ```
 
 Each agent gets the same snapshot but a different mandate, so the disagreement is real
@@ -76,10 +112,12 @@ position gets silently clipped to the configured cap.
 | Path | What lives there |
 |---|---|
 | `src/auth/` | OAuth 2.0 authorization-code + PKCE, local callback server, token refresh |
-| `src/broker/` | REST client, response normalisation, paper-trading wrapper |
+| `src/broker/` | REST client and response normalisation |
 | `src/market/` | Snapshot assembly, SMA/EMA/RSI/ATR/volatility |
 | `src/agents/` | Personas, structured-output runner, panel orchestration |
 | `src/risk/` | The deterministic gate — every hard limit lives here |
+| `src/sim/` | Simulated book, fill simulation, prediction log and scoring |
+| `src/web/` + `web/` | Local dashboard (JSON API + one self-contained HTML page) |
 | `src/engine/` | One cycle, end to end |
 | `src/journal.ts` | Append-only JSONL audit trail + daily counters |
 
@@ -120,20 +158,58 @@ you exactly which key to add rather than silently sizing an order off `undefined
 If Smartbroker gives you a proper API reference, that file and `SB_EP_*` are the only two
 places you should need to touch.
 
-## Running
+## Running the simulation
+
+The whole simulation phase is one command — it serves the dashboard and runs the schedule
+in the same process, so there is nothing to keep in sync across two terminals:
 
 ```bash
-npm run bot -- snapshot          # what the agents will see, no LLM calls
-npm run bot -- run --dry-run     # full analysis, no orders placed
-npm run bot -- run               # paper mode: simulated fills against live quotes
-npm run bot -- loop              # a cycle every BOT_INTERVAL_MINUTES
+npm run dashboard          # http://127.0.0.1:4173, cycle every BOT_INTERVAL_MINUTES
 ```
 
-Going live takes two deliberate steps — `TRADING_MODE=live` in `.env` **and** the flag:
+Leave that running for a few weeks. Individual pieces, if you want them separately:
+
+```bash
+npm run bot -- snapshot          # exactly what the agents will see, no LLM calls
+npm run bot -- run --dry-run     # full analysis, no fills recorded
+npm run bot -- run               # one cycle against the simulated book
+npm run bot -- loop              # the schedule without the dashboard
+npm run bot -- dashboard         # the dashboard without the schedule
+npm run bot -- scorecard         # the agent scorecard in the terminal
+npm run bot -- sim-reset --yes   # wipe the book and start the simulation over
+```
+
+The dashboard shows the equity curve, open positions, the agent scorecard, every simulated
+fill, and each cycle expanded down to the individual agent theses and the risk engine's
+verdict on every proposed trade. It binds to `127.0.0.1` only and has no authentication —
+it shows your portfolio, so do not put it on a network interface. Its "Run cycle" button
+works in simulation mode only.
+
+### What the simulation actually models
+
+Fills go through the touch price on the side you cross — never the mid — with
+`SIM_SLIPPAGE_BPS` applied against you and `SIM_COMMISSION_*` charged on both sides. Set
+those to your real Smartbroker+ fee schedule; left at zero, the simulation will look better
+than live trading ever will. A limit order that is not marketable at the moment of the cycle
+is recorded as `not_filled` rather than filled, because a daily cycle cannot model a resting
+order and pretending otherwise is the easiest way to fool yourself here.
+
+The book is persisted in `.state/ledger.json` and survives restarts. Cash, average cost,
+realised and unrealised P/L, and the equity curve are all maintained locally — the real
+Smartbroker+ account is never read during simulation, so the results stand or fall on
+their own.
+
+## Going live
+
+Two deliberate steps — `TRADING_MODE=live` in `.env` **and** the flag:
 
 ```bash
 npm run bot -- run --i-understand-this-trades-real-money
 ```
+
+Before you do: the simulated book means nothing until `SIM_COMMISSION_*` and
+`SIM_SLIPPAGE_BPS` match your real costs, and `SIM_INITIAL_CASH` matches the capital you
+will actually deploy — the position caps are percentages of it.
 
 ## Risk controls
 
@@ -157,15 +233,32 @@ the last trade are rejected, and a buy whose stop sits above its entry is reject
 Every cycle — decision, risk review, each verdict, each fill — is appended to
 `.state/journal.jsonl`.
 
+## Tuning loop
+
+Roughly weekly, while the simulation runs:
+
+1. `npm run bot -- scorecard` — or the dashboard's scorecard panel.
+2. Look at **high-conviction hit rate vs plain hit rate** first. If they are the same, that
+   agent's conviction number carries no information, and the portfolio manager is being
+   misled by it. That is a prompt problem, fixable in `src/agents/personas.ts`.
+3. An agent whose average signed return is persistently negative across a decent sample is
+   worth removing from `PANEL` — or keeping deliberately as a devil's advocate, as long as
+   you know that is what you are doing.
+4. Compare the equity curve against simply holding the universe. If the panel is not beating
+   that, the honest conclusion is that it is not adding anything yet.
+5. Change **one thing at a time**, and note the date — the scorecard has no concept of a
+   config change, so a persona edit mid-run silently mixes two populations of calls.
+
 ## Tests
 
 ```bash
-npm test        # risk engine + indicators + response normalisation
+npm test        # risk engine, ledger accounting, prediction scoring, indicators
 npm run typecheck
 ```
 
-The risk engine tests are the ones that matter: they pin the position caps, the long-only
-rule, the drawdown halt, the kill switch, and the consensus floor.
+The risk engine and ledger tests are the ones that matter: they pin the position caps, the
+long-only rule, the drawdown halt, the kill switch, the consensus floor, and the cost-basis
+and realised-P/L arithmetic the entire simulation rests on.
 
 ## Known gaps
 
@@ -174,10 +267,15 @@ rule, the drawdown halt, the kill switch, and the consensus floor.
 - **No news or fundamentals feed.** The agents reason from price data plus their training
   knowledge, and are instructed to say so rather than invent a catalyst. Wiring in a news
   source is the single biggest quality improvement available.
-- **No backtest harness.** Paper mode is forward-testing only.
-- **No order lifecycle tracking.** Orders are placed and journalled; nothing polls for
-  fills, cancels stale limits, or reconciles partial executions. `SB_EP_ORDER` is reserved
-  for that.
-- **Stops and take-profits are passed through to the broker** and are only enforced if
-  Smartbroker+ supports them on the order endpoint. In paper mode they are recorded, not simulated.
+- **No backtest harness.** The simulation is forward-testing only, so a few weeks is a few
+  weeks — there is no way to replay 2008 through the panel.
+- **Cycle-granularity fills.** Orders fill at the price seen during the cycle; nothing
+  models intraday movement between cycles, gaps, or partial fills.
+- **No order lifecycle tracking in live mode.** Orders are placed and journalled; nothing
+  polls for fills, cancels stale limits, or reconciles partial executions. `SB_EP_ORDER` is
+  reserved for that.
+- **Stops and take-profits are recorded, not simulated.** In live mode they are passed to
+  the broker and only work if Smartbroker+ supports them on the order endpoint; in
+  simulation nothing triggers them between cycles.
+- **The dashboard is unauthenticated** and bound to localhost by design. Do not expose it.
 - **Tax and regulatory reporting is entirely out of scope.**

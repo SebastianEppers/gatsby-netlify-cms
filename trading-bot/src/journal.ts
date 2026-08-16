@@ -38,6 +38,26 @@ export class Journal {
     fs.appendFileSync(this.logFile, `${JSON.stringify(entry)}\n`);
   }
 
+  /** Most recent entries first. Malformed lines are skipped rather than fatal. */
+  read(kind?: JournalEntry['kind'], limit = 50): JournalEntry[] {
+    let lines: string[];
+    try {
+      lines = fs.readFileSync(this.logFile, 'utf8').split('\n').filter(Boolean);
+    } catch {
+      return [];
+    }
+    const entries: JournalEntry[] = [];
+    for (let i = lines.length - 1; i >= 0 && entries.length < limit; i--) {
+      try {
+        const entry = JSON.parse(lines[i]!) as JournalEntry;
+        if (!kind || entry.kind === kind) entries.push(entry);
+      } catch {
+        /* skip a torn line */
+      }
+    }
+    return entries;
+  }
+
   readDayState(): DayState {
     let state: DayState | null = null;
     try {

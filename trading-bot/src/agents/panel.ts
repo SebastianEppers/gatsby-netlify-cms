@@ -1,6 +1,7 @@
 import type { Config } from '../config.js';
 import { log } from '../logger.js';
 import { renderSnapshot, type PortfolioSnapshot } from '../market/snapshot.js';
+import { PredictionLog } from '../sim/predictions.js';
 import { PANEL, PORTFOLIO_MANAGER, RISK_OFFICER } from './personas.js';
 import { AgentRunner, sumUsage, type Usage } from './runner.js';
 import {
@@ -23,9 +24,11 @@ export type PanelOutcome = {
 
 export class Panel {
   private readonly runner: AgentRunner;
+  private readonly predictions: PredictionLog;
 
   constructor(private readonly cfg: Config) {
     this.runner = new AgentRunner(cfg);
+    this.predictions = new PredictionLog(cfg.stateDir);
   }
 
   async deliberate(snapshot: PortfolioSnapshot): Promise<PanelOutcome> {
@@ -92,10 +95,19 @@ export class Panel {
   }
 
   private async askPanelist(persona: AgentPersona, context: string) {
+    // The track record is per-agent, so it goes in the task rather than the
+    // shared context — the shared context is the cached prefix and must stay
+    // byte-identical across the panel.
+    const track = this.cfg.sim.feedback
+      ? this.predictions.trackRecordFor(persona.id, this.cfg.sim.horizonDays)
+      : null;
+
     const result = await this.runner.run(
       persona,
       context,
-      'Give your read on every instrument in the snapshot.',
+      ['Give your read on every instrument in the snapshot.', track ? `\n${track}` : '']
+        .filter(Boolean)
+        .join('\n'),
       AgentReportSchema,
     );
     log.info(

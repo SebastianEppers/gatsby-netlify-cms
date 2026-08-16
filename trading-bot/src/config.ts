@@ -60,6 +60,16 @@ const EnvSchema = z.object({
   BOT_KILL_SWITCH: bool(false),
   BOT_INTERVAL_MINUTES: num(30),
   BOT_STATE_DIR: z.string().optional().default('.state'),
+
+  SIM_INITIAL_CASH: num(10_000),
+  SIM_CURRENCY: z.string().optional().default('EUR'),
+  SIM_COMMISSION_FIXED: num(4),
+  SIM_COMMISSION_BPS: num(0),
+  SIM_SLIPPAGE_BPS: num(5),
+  SIM_HORIZON_DAYS: num(5),
+  SIM_FEEDBACK: bool(true),
+
+  DASHBOARD_PORT: num(4173),
 });
 
 export type Config = {
@@ -91,6 +101,18 @@ export type Config = {
     maxOrdersPerDay: number;
     minConsensus: number;
   };
+  sim: {
+    initialCash: number;
+    currency: string;
+    commissionFixed: number;
+    commissionBps: number;
+    slippageBps: number;
+    /** Trading days after which an agent's call is scored against the outcome. */
+    horizonDays: number;
+    /** Whether each agent's own track record is fed back into its prompt. */
+    feedback: boolean;
+  };
+  dashboardPort: number;
   stateDir: string;
 };
 
@@ -136,6 +158,16 @@ export function loadConfig(): Config {
       maxOrdersPerDay: e.RISK_MAX_ORDERS_PER_DAY,
       minConsensus: e.RISK_MIN_CONSENSUS,
     },
+    sim: {
+      initialCash: e.SIM_INITIAL_CASH,
+      currency: e.SIM_CURRENCY,
+      commissionFixed: e.SIM_COMMISSION_FIXED,
+      commissionBps: e.SIM_COMMISSION_BPS,
+      slippageBps: e.SIM_SLIPPAGE_BPS,
+      horizonDays: e.SIM_HORIZON_DAYS,
+      feedback: e.SIM_FEEDBACK,
+    },
+    dashboardPort: e.DASHBOARD_PORT,
     stateDir: path.resolve(process.cwd(), e.BOT_STATE_DIR),
   };
 }
