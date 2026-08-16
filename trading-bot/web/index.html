@@ -149,6 +149,16 @@
       .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); padding: 0 16px 12px; }
       code { font-family: var(--mono); font-size: 12px; }
       .err { color: var(--neg); padding: 12px 16px; font-size: 13px; }
+      .notice {
+        margin: 0;
+        padding: 10px 20px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in srgb, var(--warn) 12%, var(--panel));
+        color: var(--ink);
+      }
+      .notice.error { background: color-mix(in srgb, var(--neg) 14%, var(--panel)); }
+      .notice code { opacity: 0.85; }
     </style>
   </head>
   <body>
@@ -162,6 +172,7 @@
       <button id="dryRunBtn">Dry-run cycle</button>
       <button id="runBtn">Run cycle</button>
     </header>
+    <div class="notice" id="notice" hidden></div>
 
     <main>
       <section>
@@ -244,9 +255,26 @@
           halt.textContent = reason;
           halt.className = 'badge halt';
         }
-        $('runBtn').disabled = o.cycleRunning || o.mode !== 'paper';
-        $('dryRunBtn').disabled = o.cycleRunning || o.mode !== 'paper';
+        const blocked = o.runBlockedReason || null;
+        for (const id of ['runBtn', 'dryRunBtn']) {
+          $(id).disabled = o.cycleRunning || Boolean(blocked);
+          $(id).title = blocked ?? '';
+        }
         $('updated').textContent = o.cycleRunning ? 'cycle running…' : `updated ${new Date().toLocaleTimeString()}`;
+
+        // A failed cycle must be visible here, not just in the terminal.
+        const notice = $('notice');
+        if (o.lastError) {
+          notice.hidden = false;
+          notice.className = 'notice error';
+          notice.innerHTML = `<strong>Last cycle failed</strong> at ${esc(when(o.lastError.ts))} — <code>${esc(o.lastError.message)}</code>`;
+        } else if (blocked) {
+          notice.hidden = false;
+          notice.className = 'notice';
+          notice.innerHTML = `<strong>Cycles are not available.</strong> ${esc(blocked)}`;
+        } else {
+          notice.hidden = true;
+        }
       }
 
       function renderChart(points, initial) {
@@ -471,7 +499,13 @@
         $('updated').textContent = 'starting cycle…';
         try {
           const res = await fetch(`/api/cycle${dryRun ? '?dryRun=1' : ''}`, { method: 'POST' });
-          if (!res.ok) $('updated').textContent = (await res.json()).error;
+          if (!res.ok) {
+            const { error } = await res.json();
+            const notice = $('notice');
+            notice.hidden = false;
+            notice.className = 'notice error';
+            notice.textContent = error;
+          }
         } catch (err) {
           $('updated').textContent = err.message;
         }

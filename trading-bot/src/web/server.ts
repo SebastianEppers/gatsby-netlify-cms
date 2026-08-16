@@ -20,6 +20,31 @@ export type DashboardDeps = {
 };
 
 /**
+ * Why the dashboard's "Run cycle" button is unavailable, or null when it works.
+ *
+ * A cycle calls the Anthropic API, so it needs credentials the demo deliberately
+ * does not have — and running a real cycle inside a seeded demo would append
+ * genuine model output onto a fabricated history, which is worse than not
+ * running it at all.
+ */
+export function runBlockedReason(cfg: Config, demo: boolean): string | null {
+  if (demo) return 'This is seeded demo data. Running a real cycle here would mix model output into a fabricated history.';
+  if (cfg.trading.mode !== 'paper') return 'Cycles can only be triggered from the dashboard in simulation mode.';
+  if (!hasAnthropicCredentials()) {
+    return 'No Anthropic credentials found. Set ANTHROPIC_API_KEY, or run `ant auth login`.';
+  }
+  return null;
+}
+
+function hasAnthropicCredentials(): boolean {
+  if (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) return true;
+  // An unset API key does not mean no credentials — the SDK also reads a
+  // profile written by `ant auth login`.
+  const home = process.env.HOME ?? process.env.USERPROFILE;
+  return Boolean(home) && fs.existsSync(path.join(home!, '.config', 'anthropic'));
+}
+
+/**
  * A local, read-mostly dashboard for the simulation phase. It binds to
  * 127.0.0.1 only: the page shows portfolio positions and account state, and
  * nothing here is authenticated, so it must never be exposed on a network
@@ -29,6 +54,7 @@ export function startDashboard(deps: DashboardDeps): http.Server {
   const journal = new Journal(deps.cfg.stateDir);
   const predictions = new PredictionLog(deps.cfg.stateDir);
   let cycleInFlight: Promise<unknown> | null = null;
+  let lastError: { message: string; ts: string } | null = null;
 
   const server = http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -49,9 +75,12 @@ export function startDashboard(deps: DashboardDeps): http.Server {
       if (req.method === 'GET' && url.pathname === '/api/overview') {
         const ledger = deps.broker.ledger;
         const state = ledger.snapshot();
+        const demo = fs.existsSync(path.join(deps.cfg.stateDir, 'demo.json'));
         send(200, {
           mode: deps.cfg.trading.mode,
-          demo: fs.existsSync(path.join(deps.cfg.stateDir, 'demo.json')),
+          demo,
+          runBlockedReason: runBlockedReason(deps.cfg, demo),
+          lastError,
           universe: deps.cfg.trading.universe,
           model: deps.cfg.llm.model,
           effort: deps.cfg.llm.effort,
@@ -93,8 +122,9 @@ export function startDashboard(deps: DashboardDeps): http.Server {
       }
 
       if (req.method === 'POST' && url.pathname === '/api/cycle') {
-        if (deps.cfg.trading.mode !== 'paper') {
-          send(409, { error: 'The dashboard can only trigger cycles in paper mode.' });
+        const blocked = runBlockedReason(deps.cfg, fs.existsSync(path.join(deps.cfg.stateDir, 'demo.json')));
+        if (blocked) {
+          send(409, { error: blocked });
           return;
         }
         if (cycleInFlight) {
@@ -102,8 +132,12 @@ export function startDashboard(deps: DashboardDeps): http.Server {
           return;
         }
         const dryRun = url.searchParams.get('dryRun') === '1';
+        lastError = null;
         cycleInFlight = runCycle(deps.cfg, deps.broker, deps.oauth, { dryRun })
           .catch((err: Error) => {
+            // Surface it in the UI too: a failure that only reaches the terminal
+            // leaves someone watching the dashboard staring at a stalled spinner.
+            lastError = { message: err.message, ts: new Date().toISOString() };
             log.error(`Dashboard-triggered cycle failed: ${err.message}`);
           })
           .finally(() => {
