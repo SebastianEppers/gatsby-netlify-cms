@@ -1,0 +1,27 @@
+{
+  "name": "smartbroker-agent-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-agent trading bot for the Smartbroker+ REST API",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "bot": "tsx src/cli.ts",
+    "login": "tsx src/cli.ts login",
+    "run": "tsx src/cli.ts run",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.117.1",
+    "dotenv": "^17.0.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

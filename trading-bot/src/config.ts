@@ -1,0 +1,141 @@
+import { config as loadDotenv } from 'dotenv';
+import path from 'node:path';
+import { z } from 'zod/v4';
+
+loadDotenv({ quiet: true });
+
+const num = (fallback: number) =>
+  z
+    .string()
+    .optional()
+    .transform((v) => (v === undefined || v === '' ? fallback : Number(v)))
+    .pipe(z.number().finite());
+
+const bool = (fallback: boolean) =>
+  z
+    .string()
+    .optional()
+    .transform((v) => (v === undefined || v === '' ? fallback : v === '1' || v.toLowerCase() === 'true'));
+
+const csv = z
+  .string()
+  .optional()
+  .transform((v) =>
+    (v ?? '')
+      .split(',')
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean),
+  );
+
+const EnvSchema = z.object({
+  SB_CLIENT_ID: z.string().min(1, 'SB_CLIENT_ID is required — see .env.example'),
+  SB_CLIENT_SECRET: z.string().optional().default(''),
+  SB_AUTH_URL: z.string().url(),
+  SB_TOKEN_URL: z.string().url(),
+  SB_API_BASE_URL: z.string().url(),
+  SB_REDIRECT_URI: z.string().url(),
+  SB_SCOPE: z.string().optional().default('openid profile offline_access'),
+
+  SB_EP_ACCOUNTS: z.string().optional().default(''),
+  SB_EP_POSITIONS: z.string().optional().default(''),
+  SB_EP_QUOTE: z.string().optional().default(''),
+  SB_EP_CANDLES: z.string().optional().default(''),
+  SB_EP_ORDERS: z.string().optional().default(''),
+  SB_EP_ORDER: z.string().optional().default(''),
+  SB_ACCOUNT_ID: z.string().optional().default(''),
+
+  BOT_MODEL: z.string().optional().default('claude-opus-5'),
+  BOT_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).optional().default('high'),
+
+  TRADING_MODE: z.enum(['paper', 'live']).optional().default('paper'),
+  BOT_UNIVERSE: csv,
+
+  RISK_MAX_POSITION_PCT: num(5),
+  RISK_MAX_INSTRUMENT_PCT: num(15),
+  RISK_MAX_ORDER_NOTIONAL: num(2000),
+  RISK_MAX_DAILY_DRAWDOWN_PCT: num(3),
+  RISK_MAX_ORDERS_PER_DAY: num(10),
+  RISK_MIN_CONSENSUS: num(0.6),
+
+  BOT_KILL_SWITCH: bool(false),
+  BOT_INTERVAL_MINUTES: num(30),
+  BOT_STATE_DIR: z.string().optional().default('.state'),
+});
+
+export type Config = {
+  broker: {
+    clientId: string;
+    clientSecret: string;
+    authUrl: string;
+    tokenUrl: string;
+    apiBaseUrl: string;
+    redirectUri: string;
+    scope: string;
+    accountId: string;
+    endpoints: {
+      accounts: string;
+      positions: string;
+      quote: string;
+      candles: string;
+      orders: string;
+      order: string;
+    };
+  };
+  llm: { model: string; effort: 'low' | 'medium' | 'high' | 'xhigh' | 'max' };
+  trading: { mode: 'paper' | 'live'; universe: string[]; intervalMinutes: number; killSwitch: boolean };
+  risk: {
+    maxPositionPct: number;
+    maxInstrumentPct: number;
+    maxOrderNotional: number;
+    maxDailyDrawdownPct: number;
+    maxOrdersPerDay: number;
+    minConsensus: number;
+  };
+  stateDir: string;
+};
+
+export function loadConfig(): Config {
+  const parsed = EnvSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n');
+    throw new Error(`Invalid configuration:\n${issues}\n\nCopy .env.example to .env and fill it in.`);
+  }
+  const e = parsed.data;
+
+  return {
+    broker: {
+      clientId: e.SB_CLIENT_ID,
+      clientSecret: e.SB_CLIENT_SECRET,
+      authUrl: e.SB_AUTH_URL,
+      tokenUrl: e.SB_TOKEN_URL,
+      apiBaseUrl: e.SB_API_BASE_URL.replace(/\/+$/, ''),
+      redirectUri: e.SB_REDIRECT_URI,
+      scope: e.SB_SCOPE,
+      accountId: e.SB_ACCOUNT_ID,
+      endpoints: {
+        accounts: e.SB_EP_ACCOUNTS,
+        positions: e.SB_EP_POSITIONS,
+        quote: e.SB_EP_QUOTE,
+        candles: e.SB_EP_CANDLES,
+        orders: e.SB_EP_ORDERS,
+        order: e.SB_EP_ORDER,
+      },
+    },
+    llm: { model: e.BOT_MODEL, effort: e.BOT_EFFORT },
+    trading: {
+      mode: e.TRADING_MODE,
+      universe: e.BOT_UNIVERSE,
+      intervalMinutes: e.BOT_INTERVAL_MINUTES,
+      killSwitch: e.BOT_KILL_SWITCH,
+    },
+    risk: {
+      maxPositionPct: e.RISK_MAX_POSITION_PCT,
+      maxInstrumentPct: e.RISK_MAX_INSTRUMENT_PCT,
+      maxOrderNotional: e.RISK_MAX_ORDER_NOTIONAL,
+      maxDailyDrawdownPct: e.RISK_MAX_DAILY_DRAWDOWN_PCT,
+      maxOrdersPerDay: e.RISK_MAX_ORDERS_PER_DAY,
+      minConsensus: e.RISK_MIN_CONSENSUS,
+    },
+    stateDir: path.resolve(process.cwd(), e.BOT_STATE_DIR),
+  };
+}
