@@ -10,6 +10,7 @@
   "scripts": {
     "bot": "tsx src/cli.ts",
     "login": "tsx src/cli.ts login",
+    "demo": "tsx src/cli.ts demo",
     "dashboard": "tsx src/cli.ts dashboard --loop",
     "scorecard": "tsx src/cli.ts scorecard",
     "test": "tsx --test test/*.test.ts",

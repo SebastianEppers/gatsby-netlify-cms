@@ -116,8 +116,30 @@ export type Config = {
   stateDir: string;
 };
 
-export function loadConfig(): Config {
-  const parsed = EnvSchema.safeParse(process.env);
+export type LoadOptions = {
+  /**
+   * Set false for commands that never contact Smartbroker+ (the demo, the
+   * offline mode). Broker settings are then filled with obvious placeholders
+   * instead of being required, so the bot is runnable before any credential
+   * exists.
+   */
+  requireBroker?: boolean;
+};
+
+const PLACEHOLDER_BROKER = {
+  SB_CLIENT_ID: 'offline-no-credentials-needed',
+  SB_AUTH_URL: 'https://offline.invalid/auth',
+  SB_TOKEN_URL: 'https://offline.invalid/token',
+  SB_API_BASE_URL: 'https://offline.invalid/',
+  SB_REDIRECT_URI: 'http://127.0.0.1:9442/reachme',
+};
+
+export function loadConfig(options: LoadOptions = {}): Config {
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  if (options.requireBroker === false) {
+    for (const [key, value] of Object.entries(PLACEHOLDER_BROKER)) env[key] ||= value;
+  }
+  const parsed = EnvSchema.safeParse(env);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n');
     throw new Error(`Invalid configuration:\n${issues}\n\nCopy .env.example to .env and fill it in.`);

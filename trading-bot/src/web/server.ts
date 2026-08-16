@@ -51,6 +51,7 @@ export function startDashboard(deps: DashboardDeps): http.Server {
         const state = ledger.snapshot();
         send(200, {
           mode: deps.cfg.trading.mode,
+          demo: fs.existsSync(path.join(deps.cfg.stateDir, 'demo.json')),
           universe: deps.cfg.trading.universe,
           model: deps.cfg.llm.model,
           effort: deps.cfg.llm.effort,

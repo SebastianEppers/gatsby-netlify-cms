@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
 import { OAuthClient } from './auth/oauth.js';
 import { SmartbrokerClient } from './broker/client.js';
 import type { Broker } from './broker/types.js';
@@ -6,6 +8,8 @@ import { loadConfig, type Config } from './config.js';
 import { runCycle } from './engine/cycle.js';
 import { log } from './logger.js';
 import { buildSnapshot, renderSnapshot } from './market/snapshot.js';
+import { FixtureBroker } from './demo/market.js';
+import { seedDemo } from './demo/seed.js';
 import { SimulationBroker } from './sim/broker.js';
 import { Ledger } from './sim/ledger.js';
 import { PredictionLog } from './sim/predictions.js';
@@ -22,11 +26,15 @@ smartbroker-agent-bot
   accounts                  List accounts visible to these credentials
   snapshot                  Print the market/portfolio snapshot the agents see
   discover [paths...]       Probe the API for working endpoint paths
+  demo [--days N]           Seed a fabricated history and open the dashboard
   run [--dry-run]           Run one analysis + trading cycle
   loop [--dry-run]          Run a cycle every BOT_INTERVAL_MINUTES
   dashboard [--loop]        Serve the simulation dashboard on DASHBOARD_PORT
   scorecard                 Print how each agent's calls have actually done
   sim-reset [--yes]         Wipe the simulated book and start over
+
+Add --offline to run, loop or dashboard to use a synthetic market instead of
+the broker. Add --port N to move the dashboard.
 
 Live trading additionally requires TRADING_MODE=live and ${LIVE_FLAG}.
 `.trim();
@@ -39,10 +47,30 @@ async function main() {
     return;
   }
 
-  const cfg = loadConfig();
+  // `demo` and anything with --offline never reach Smartbroker+, so they load
+  // without credentials.
+  const offline = command === 'demo' || args.includes('--offline');
+  const cfg = withOverrides(loadConfig({ requireBroker: !offline }), command, args);
   const oauth = new OAuthClient(cfg);
 
   switch (command) {
+    case 'demo': {
+      const days = Number(flag(args, '--days') ?? 45);
+      if (!Number.isFinite(days) || days < 5 || days > 400) {
+        throw new Error('--days must be between 5 and 400.');
+      }
+      seedDemo(cfg, days);
+      fs.writeFileSync(path.join(cfg.stateDir, 'demo.json'), JSON.stringify({ seededAt: new Date().toISOString(), days }));
+
+      const broker = new SimulationBroker(new FixtureBroker(), cfg);
+      startDashboard({ cfg, broker, oauth });
+      console.log(`\n  Demo dashboard: http://127.0.0.1:${cfg.dashboardPort}\n`);
+      console.log('  The market, the fills and the agent text are all fabricated fixtures.');
+      console.log('  The ledger arithmetic and the risk engine are the real ones.\n');
+      await new Promise(() => {});
+      return;
+    }
+
     case 'login':
       await oauth.login();
       return;
@@ -173,6 +201,25 @@ async function main() {
   }
 }
 
+const flag = (args: string[], name: string): string | undefined => {
+  const index = args.indexOf(name);
+  return index >= 0 ? args[index + 1] : undefined;
+};
+
+/** CLI overrides that must apply before anything reads the config. */
+function withOverrides(cfg: Config, command: string, args: string[]): Config {
+  const port = Number(flag(args, '--port'));
+  if (Number.isFinite(port) && port > 0) cfg.dashboardPort = port;
+
+  // The demo always gets its own state directory. This deliberately ignores
+  // BOT_STATE_DIR: that variable is set in almost every .env, and honouring it
+  // here would let `demo` wipe a real simulation that is weeks into its run.
+  if (command === 'demo') {
+    cfg.stateDir = path.resolve(process.cwd(), process.env.DEMO_STATE_DIR || '.state-demo');
+  }
+  return cfg;
+}
+
 async function loop(cfg: Config, broker: Broker, oauth: OAuthClient, dryRun: boolean): Promise<never> {
   const intervalMs = cfg.trading.intervalMinutes * 60_000;
   log.info(`Running a cycle every ${cfg.trading.intervalMinutes} minute(s). Ctrl-C to stop.`);
@@ -197,6 +244,12 @@ function prepare(cfg: Config, oauth: OAuthClient, args: string[]): { broker: Bro
       `TRADING_MODE=live places real orders with real money. ` +
         `Re-run with ${LIVE_FLAG} if that is what you intend, or set TRADING_MODE=paper.`,
     );
+  }
+
+  if (args.includes('--offline')) {
+    if (live) throw new Error('--offline cannot be combined with TRADING_MODE=live.');
+    log.warn('Offline mode — synthetic market data. The agents are real; the prices are not.');
+    return { broker: new SimulationBroker(new FixtureBroker(), cfg), dryRun };
   }
 
   const client = new SmartbrokerClient(cfg, oauth);

@@ -12,7 +12,41 @@ shows the results in a local dashboard — so the tuning happens before any real
 > orders based on the output of a language model. It ships in simulation mode, and it should
 > stay there until you have watched it for a long time and understand every limit below.
 
-<!-- Screenshot: run `npm run dashboard` and see http://127.0.0.1:4173 -->
+## See it running in 30 seconds, with no credentials
+
+```bash
+cd trading-bot
+npm install
+npm run demo          # → http://127.0.0.1:4173
+```
+
+That seeds ~45 days of fabricated history and opens the dashboard. Nothing is required:
+no Smartbroker+ login, no Anthropic key, no network. The page carries a **"Demo data —
+fabricated"** badge for as long as you are looking at it, because:
+
+- the market is a **synthetic random walk**, not a real price series;
+- the agent theses are **templated text** — no model is called;
+- but the **ledger arithmetic and the risk engine are the real ones**, so the position
+  caps, rejections, cost basis and P/L you see behave exactly as they will in a real run.
+
+Draw no conclusion about the strategy from it. It exists so you can see the interface and
+the shape of the data before wiring anything up. It writes to `.state-demo/` and will never
+touch a real simulation's `.state/`, even when `BOT_STATE_DIR` is set.
+
+`npm run demo -- --days 120` for a longer history; `--port N` to move it.
+
+### Offline mode
+
+Once you have an `ANTHROPIC_API_KEY` but before Smartbroker+ API access is sorted out, you
+can exercise the entire pipeline — real agents, real deliberation, real risk engine —
+against the synthetic market:
+
+```bash
+npm run bot -- run --offline
+npm run bot -- dashboard --loop --offline
+```
+
+The agents are genuine there; the prices are not.
 
 ## What "learning" means here — and what it doesn't
 
@@ -117,6 +151,7 @@ position gets silently clipped to the configured cap.
 | `src/agents/` | Personas, structured-output runner, panel orchestration |
 | `src/risk/` | The deterministic gate — every hard limit lives here |
 | `src/sim/` | Simulated book, fill simulation, prediction log and scoring |
+| `src/demo/` | Synthetic market and the fixture seeder behind `npm run demo` |
 | `src/web/` + `web/` | Local dashboard (JSON API + one self-contained HTML page) |
 | `src/engine/` | One cycle, end to end |
 | `src/journal.ts` | Append-only JSONL audit trail + daily counters |

@@ -155,6 +155,7 @@
     <header>
       <h1>Agent Trading Simulation</h1>
       <span class="badge" id="modeBadge">…</span>
+      <span class="badge halt" id="demoBadge" hidden>Demo data — fabricated</span>
       <span class="badge" id="haltBadge" hidden></span>
       <span class="spacer"></span>
       <span class="when" id="updated"></span>
@@ -234,6 +235,7 @@
         const mode = $('modeBadge');
         mode.textContent = o.mode === 'live' ? 'LIVE' : 'Simulation';
         mode.className = `badge ${o.mode === 'live' ? 'live' : 'sim'}`;
+        $('demoBadge').hidden = !o.demo;
 
         const halt = $('haltBadge');
         const reason = o.killSwitch ? 'Kill switch on' : o.dayState?.halted ? 'Halted — daily drawdown' : null;

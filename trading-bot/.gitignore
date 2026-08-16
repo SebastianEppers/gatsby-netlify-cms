@@ -5,3 +5,6 @@ node_modules/
 
 # Runtime state — contains OAuth tokens and the trade journal. Never commit.
 .state/
+
+# Demo fixture state, seeded by `npm run demo`.
+.state-demo/
