@@ -164,20 +164,25 @@ async function main() {
       const { scores } = new PredictionLog(cfg.stateDir).evaluate(cfg.sim.horizonDays);
       if (scores.length === 0) {
         console.log('No calls have been scored yet. Each opinion resolves after');
-        console.log(`${cfg.sim.horizonDays} trading days, so run a few cycles and come back.`);
+        console.log(`${cfg.sim.horizonDays} calendar days, so run a few cycles and come back.`);
         return;
       }
-      console.log(`Agent scorecard — ${cfg.sim.horizonDays}-day horizon\n`);
+      // "—" where there is no sample. Printing 0% for an agent whose calls have
+      // not resolved yet would read as "always wrong".
+      const rate = (v: number | null) => (v === null ? '—' : `${(v * 100).toFixed(0)}%`);
+      const ret = (v: number | null) => (v === null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`);
+
+      console.log(`Agent scorecard — ${cfg.sim.horizonDays}-day horizon (calendar days)\n`);
       console.log('agent                 scored  pending   right   avg ret   conv-wtd   high-conv');
       for (const s of scores) {
         console.log(
           s.agentName.padEnd(22) +
             String(s.resolved).padStart(6) +
             String(s.pending).padStart(9) +
-            `${(s.hitRate * 100).toFixed(0)}%`.padStart(8) +
-            `${s.avgSignedReturnPct >= 0 ? '+' : ''}${s.avgSignedReturnPct.toFixed(2)}%`.padStart(10) +
-            `${s.convictionWeightedReturnPct >= 0 ? '+' : ''}${s.convictionWeightedReturnPct.toFixed(2)}%`.padStart(11) +
-            `${(s.highConvictionHitRate * 100).toFixed(0)}%`.padStart(12),
+            rate(s.hitRate).padStart(8) +
+            ret(s.avgSignedReturnPct).padStart(10) +
+            ret(s.convictionWeightedReturnPct).padStart(11) +
+            (s.highConvictionCount === 0 ? '—' : rate(s.highConvictionHitRate)).padStart(12),
         );
       }
       return;

@@ -121,12 +121,23 @@ export function applyRiskLimits(
         continue;
       }
 
-      const cap = Math.min(perOrderCap, instrumentHeadroom, cash);
-      const maxUnits = Math.floor(cap / reference);
+      // Position caps are on notional, so they measure against the reference
+      // price. The cash cap is different: the money that actually leaves the
+      // account includes slippage and commission, and sizing to the bare
+      // notional produced orders the broker then rejected for insufficient funds.
+      const perUnitCost = reference * (1 + cfg.sim.slippageBps / 10_000) * (1 + cfg.sim.commissionBps / 10_000);
+      const spendable = cash - cfg.sim.commissionFixed;
+
+      const unitsByNotional = Math.floor(Math.min(perOrderCap, instrumentHeadroom) / reference);
+      const unitsByCash = spendable > 0 ? Math.floor(spendable / perUnitCost) : 0;
+      const maxUnits = Math.min(unitsByNotional, unitsByCash);
+
       if (maxUnits <= 0) {
+        const binding = unitsByCash <= 0 ? 'cash after costs' : 'position headroom';
         reject(
-          `Even one unit of ${symbol} at ${reference.toFixed(2)} exceeds the available headroom ` +
-            `(${cap.toFixed(2)} ${snapshot.account.currency}).`,
+          `Even one unit of ${symbol} at ${reference.toFixed(2)} exceeds the available ${binding} ` +
+            `(${Math.min(perOrderCap, instrumentHeadroom, Math.max(spendable, 0)).toFixed(2)} ` +
+            `${snapshot.account.currency}).`,
         );
         continue;
       }
@@ -134,7 +145,7 @@ export function applyRiskLimits(
         adjustments.push(`Reduced buy from ${quantity} to ${maxUnits} units to stay inside position limits.`);
         quantity = maxUnits;
       }
-      cash -= quantity * reference;
+      cash -= quantity * perUnitCost + cfg.sim.commissionFixed;
     }
 
     // A limit price far from the market is either a typo or an order that will

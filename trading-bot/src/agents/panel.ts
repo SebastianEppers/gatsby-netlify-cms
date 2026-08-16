@@ -1,7 +1,7 @@
 import type { Config } from '../config.js';
 import { log } from '../logger.js';
 import { renderSnapshot, type PortfolioSnapshot } from '../market/snapshot.js';
-import { PredictionLog } from '../sim/predictions.js';
+import { PredictionLog, type AgentScore } from '../sim/predictions.js';
 import { PANEL, PORTFOLIO_MANAGER, RISK_OFFICER } from './personas.js';
 import { AgentRunner, sumUsage, type Usage } from './runner.js';
 import {
@@ -41,11 +41,14 @@ export class Panel {
     const [lead, ...rest] = PANEL;
     if (!lead) throw new Error('The panel is empty.');
 
+    // Scored once for the whole panel, not once per agent.
+    const scores = this.cfg.sim.feedback ? this.predictions.evaluate(this.cfg.sim.horizonDays).scores : [];
+
     log.info(`Consulting ${PANEL.length} agents…`);
-    const leadResult = await this.askPanelist(lead, context);
+    const leadResult = await this.askPanelist(lead, context, scores);
     usages.push(leadResult.usage);
 
-    const restResults = await Promise.all(rest.map((p) => this.askPanelist(p, context)));
+    const restResults = await Promise.all(rest.map((p) => this.askPanelist(p, context, scores)));
     for (const r of restResults) usages.push(r.usage);
 
     const reports = [leadResult, ...restResults].map((r) => ({ persona: r.persona, report: r.report }));
@@ -94,13 +97,11 @@ export class Panel {
     return { reports, decision, riskReview: review.output, revised, usage: sumUsage(usages) };
   }
 
-  private async askPanelist(persona: AgentPersona, context: string) {
+  private async askPanelist(persona: AgentPersona, context: string, scores: AgentScore[]) {
     // The track record is per-agent, so it goes in the task rather than the
     // shared context — the shared context is the cached prefix and must stay
     // byte-identical across the panel.
-    const track = this.cfg.sim.feedback
-      ? this.predictions.trackRecordFor(persona.id, this.cfg.sim.horizonDays)
-      : null;
+    const track = PredictionLog.trackRecordFor(scores, persona.id, this.cfg.sim.horizonDays);
 
     const result = await this.runner.run(
       persona,

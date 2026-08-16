@@ -357,21 +357,25 @@
       function renderScorecard(data) {
         const scores = data.scores || [];
         if (!scores.length) {
-          $('scorecard').innerHTML = `<div class="empty">No scored calls yet. Each opinion is scored ${data.horizonDays} trading days after it was made.</div>`;
+          $('scorecard').innerHTML = `<div class="empty">No scored calls yet. Each opinion is scored ${data.horizonDays} calendar days after it was made.</div>`;
           return;
         }
+        // null means "no sample", which is not the same as 0% and must not
+        // render as though the agent were always wrong.
+        const rate = (v) => (typeof v === 'number' ? `${(v * 100).toFixed(0)}%` : '—');
         const rows = scores
           .map((s) => {
-            const hit = isFinite(s.hitRate) ? s.hitRate * 100 : 0;
+            const hasHit = typeof s.hitRate === 'number';
+            const hit = hasHit ? s.hitRate * 100 : 0;
             return `<tr>
-              <td>${esc(s.agentName)}</td>
+              <td>${esc(s.agentName)}${s.resolved === 0 ? ' <span class="quiet">(no scored calls yet)</span>' : ''}</td>
               <td class="num">${s.resolved}</td>
               <td class="num quiet">${s.pending}</td>
-              <td class="num">${num(hit, 0)}%</td>
-              <td><div class="bar"><i style="width:${Math.max(0, Math.min(100, hit)).toFixed(0)}%"></i></div></td>
+              <td class="num">${rate(s.hitRate)}</td>
+              <td>${hasHit ? `<div class="bar"><i style="width:${Math.max(0, Math.min(100, hit)).toFixed(0)}%"></i></div>` : ''}</td>
               <td class="num ${sign(s.avgSignedReturnPct)}">${pct(s.avgSignedReturnPct)}</td>
               <td class="num ${sign(s.convictionWeightedReturnPct)}">${pct(s.convictionWeightedReturnPct)}</td>
-              <td class="num">${s.resolved ? num(s.highConvictionHitRate * 100, 0) + '%' : '—'}</td>
+              <td class="num">${s.highConvictionCount === 0 ? '—' : rate(s.highConvictionHitRate)}<span class="quiet">${s.highConvictionCount ? ` (${s.highConvictionCount})` : ''}</span></td>
             </tr>`;
           })
           .join('');
@@ -380,8 +384,8 @@
             <th>Agent</th><th class="num">Scored</th><th class="num">Pending</th><th class="num">Right</th><th></th>
             <th class="num">Avg return</th><th class="num">Conviction-wtd</th><th class="num">High-conv. right</th>
           </tr></thead><tbody>${rows}</tbody></table>
-          <div class="legend">Return is measured in the direction the agent called, ${data.horizonDays} trading days out.
-          "High-conv. right" covers calls made with conviction ≥ 0.70 — if it is not above the plain hit rate, that agent's conviction number carries no information.</div>`;
+          <div class="legend">Return is measured in the direction the agent called, ${data.horizonDays} calendar days out.
+          "High-conv. right" covers calls made with conviction ≥ 0.70, with the count in brackets — if it is not above the plain hit rate, that agent's conviction number carries no information. A dash means there is no sample yet.</div>`;
       }
 
       function renderCycles(cycles) {

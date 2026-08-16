@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import { Ledger } from '../src/sim/ledger.js';
 import type { Decision, ProposedTrade } from '../src/agents/types.js';
 import type { Config } from '../src/config.js';
 import type { DayState } from '../src/journal.js';
@@ -18,6 +22,16 @@ const cfg = {
     maxOrdersPerDay: 10,
     minConsensus: 0.6,
   },
+  sim: {
+    initialCash: 10_000,
+    currency: 'EUR',
+    commissionFixed: 4,
+    commissionBps: 0,
+    slippageBps: 5,
+    horizonDays: 5,
+    feedback: false,
+  },
+  dashboardPort: 4173,
   stateDir: '/tmp/does-not-matter',
 } as Config;
 
@@ -152,6 +166,62 @@ test('respects the daily order count already used', () => {
   const out = applyRiskLimits(decision([trade()]), snapshot(), cfg, used);
   assert.equal(out.accepted.length, 0);
   assert.match(out.verdicts[0]!.status === 'rejected' ? out.verdicts[0]!.reason : '', /Daily order limit/);
+});
+
+test('an approved buy is always affordable once costs are charged', () => {
+  // The regression: the engine sized to bare notional while the ledger charges
+  // slippage and commission, so a cash-constrained buy was approved and then
+  // rejected at fill time with "insufficient funds".
+  const broke = snapshot({ account: { id: 'ACC1', currency: 'EUR', cash: 1_000, totalValue: 1_000 } });
+  const loose = { ...cfg, risk: { ...cfg.risk, maxPositionPct: 100, maxInstrumentPct: 100, maxOrderNotional: 1e9 } } as Config;
+
+  const freshDay: DayState = { ...dayState, openingValue: 1_000 };
+  const out = applyRiskLimits(decision([trade({ quantity: 999 })]), broke, loose, freshDay);
+  const order = out.accepted[0]!;
+
+  const ledger = new Ledger(fs.mkdtempSync(path.join(os.tmpdir(), 'risk-')), 1_000, 'EUR');
+  const fillPrice = 100 * (1 + loose.sim.slippageBps / 10_000);
+  assert.doesNotThrow(() =>
+    ledger.applyFill({
+      symbol: 'ACME',
+      side: 'buy',
+      quantity: order.quantity,
+      price: fillPrice,
+      commission: loose.sim.commissionFixed,
+    }),
+  );
+  assert.ok(ledger.cash >= 0, 'the simulated book must not go cash-negative');
+});
+
+test('a second buy in the same cycle sees the cash the first one spent', () => {
+  const broke = snapshot({ account: { id: 'ACC1', currency: 'EUR', cash: 1_000, totalValue: 1_000 } });
+  const loose = {
+    ...cfg,
+    trading: { ...cfg.trading, universe: ['ACME', 'OTHER'] },
+    risk: { ...cfg.risk, maxPositionPct: 100, maxInstrumentPct: 100, maxOrderNotional: 1e9 },
+  } as Config;
+  const twoInstruments = {
+    ...broke,
+    instruments: [
+      ...broke.instruments,
+      {
+        symbol: 'OTHER',
+        quote: { symbol: 'OTHER', last: 100, bid: 99.9, ask: 100.1, currency: 'EUR', timestamp: '' },
+        technicals: {},
+        recentCloses: [],
+      },
+    ],
+  };
+
+  const out = applyRiskLimits(
+    decision([trade({ quantity: 999 }), trade({ symbol: 'OTHER', quantity: 999 })]),
+    twoInstruments,
+    loose,
+    { ...dayState, openingValue: 1_000 },
+  );
+
+  const spend = out.accepted.reduce((sum, o) => sum + o.quantity * 100 * 1.0005 + loose.sim.commissionFixed, 0);
+  assert.ok(spend <= 1_000, `combined spend ${spend.toFixed(2)} must fit in 1000 of cash`);
 });
 
 test('holds are not orders', () => {

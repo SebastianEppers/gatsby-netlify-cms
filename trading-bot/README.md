@@ -56,7 +56,7 @@ more useful:
 
 - **Every opinion is scored.** Each agent's stance on each instrument is logged with the
   price at the time, then measured against what that instrument did `SIM_HORIZON_DAYS`
-  later. After a few weeks you can see which seats on the panel are earning their tokens.
+  calendar days later (wall-clock, not trading sessions — 5 spans a weekend). After a few weeks you can see which seats on the panel are earning their tokens.
 - **Each agent sees its own record.** Once an agent has at least five scored calls, its hit
   rate and conviction calibration are fed into its next prompt. That is in-context
   adjustment within a cycle, not learning across cycles — useful mainly for pulling

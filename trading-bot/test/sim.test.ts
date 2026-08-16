@@ -169,7 +169,60 @@ test('scores aggregate per agent and count what is still pending', () => {
   assert.equal(bull.pending, 1); // the June call has no outcome yet
   assert.equal(bull.hitRate, 1);
   assert.equal(bear.hitRate, 0);
-  assert.ok(bear.avgSignedReturnPct < 0);
+  assert.ok(bear.avgSignedReturnPct! < 0);
+});
+
+test('an agent with nothing scored reports no rate rather than zero', () => {
+  const logbook = new PredictionLog(tmp());
+  logbook.record([prediction({ agent: 'newcomer', ts: '2099-01-01T10:00:00Z' })]);
+  logbook.recordMarks([{ ts: '2026-01-01T10:00:00Z', symbol: 'ACME', price: 100 }]);
+
+  const score = logbook.evaluate(5, Date.parse('2026-02-01T00:00:00Z')).scores[0]!;
+  assert.equal(score.resolved, 0);
+  assert.equal(score.pending, 1);
+  // 0% would read as "wrong every time"; null reads as "no data", which is true.
+  assert.equal(score.hitRate, null);
+  assert.equal(score.avgSignedReturnPct, null);
+  assert.equal(score.highConvictionHitRate, null);
+  assert.equal(score.highConvictionCount, 0);
+});
+
+test('an agent that never made a high-conviction call reports no high-conviction rate', () => {
+  const logbook = new PredictionLog(tmp());
+  logbook.record([prediction({ agent: 'cautious', conviction: 0.3 })]);
+  logbook.recordMarks([
+    { ts: '2026-01-01T10:00:00Z', symbol: 'ACME', price: 100 },
+    { ts: '2026-01-09T10:00:00Z', symbol: 'ACME', price: 110 },
+  ]);
+
+  const score = logbook.evaluate(5, Date.parse('2026-02-01T00:00:00Z')).scores[0]!;
+  assert.equal(score.hitRate, 1, 'it was right on its only call');
+  assert.equal(score.highConvictionCount, 0);
+  assert.equal(score.highConvictionHitRate, null, 'no high-conviction calls is not a 0% record');
+});
+
+test('scoring stays fast as the log grows', () => {
+  const logbook = new PredictionLog(tmp());
+  const marks: { ts: string; symbol: string; price: number }[] = [];
+  const preds = [];
+  let t = Date.parse('2026-01-01T09:00:00Z');
+  for (let i = 0; i < 4000; i++) {
+    t += 30 * 60 * 1000;
+    const ts = new Date(t).toISOString();
+    marks.push({ ts, symbol: 'ACME', price: 100 + (i % 20) });
+    preds.push(prediction({ ts, price: 100 + (i % 20) }));
+  }
+  logbook.record(preds);
+  logbook.recordMarks(marks);
+
+  const started = performance.now();
+  const { resolved } = logbook.evaluate(5, t + 86_400_000);
+  const elapsed = performance.now() - started;
+
+  assert.ok(resolved.length > 3000, 'most calls should resolve');
+  // A linear scan per prediction made this quadratic; it took tens of seconds
+  // on a few months of history.
+  assert.ok(elapsed < 1500, `scoring 4000 predictions took ${elapsed.toFixed(0)}ms`);
 });
 
 test('the track record is withheld until the sample is big enough to mean anything', () => {
@@ -179,7 +232,26 @@ test('the track record is withheld until the sample is big enough to mean anythi
     { ts: '2026-01-01T10:00:00Z', symbol: 'ACME', price: 100 },
     { ts: '2026-01-09T10:00:00Z', symbol: 'ACME', price: 110 },
   ]);
-  assert.equal(logbook.trackRecordFor('bull', 5), null);
+  const { scores } = logbook.evaluate(5, Date.parse('2026-02-01T00:00:00Z'));
+  assert.equal(PredictionLog.trackRecordFor(scores, 'bull', 5), null);
+});
+
+test('the track record says so plainly when there are no high-conviction calls', () => {
+  const logbook = new PredictionLog(tmp());
+  logbook.record(
+    Array.from({ length: 6 }, (_, i) =>
+      prediction({ agent: 'bull', conviction: 0.4, ts: `2026-01-0${i + 1}T10:00:00Z` }),
+    ),
+  );
+  logbook.recordMarks([
+    { ts: '2026-01-01T10:00:00Z', symbol: 'ACME', price: 100 },
+    { ts: '2026-01-20T10:00:00Z', symbol: 'ACME', price: 110 },
+  ]);
+
+  const { scores } = logbook.evaluate(5, Date.parse('2026-03-01T00:00:00Z'));
+  const record = PredictionLog.trackRecordFor(scores, 'bull', 5);
+  assert.match(record ?? '', /not yet made a call with conviction/);
+  assert.doesNotMatch(record ?? '', /conviction of 0\.7 or more: \d+% right/);
 });
 
 function prediction(overrides: Partial<Prediction> = {}): Prediction {

@@ -27,17 +27,25 @@ export type ResolvedPrediction = Prediction & {
   signedReturnPct: number;
 };
 
+/**
+ * Rates are `null` rather than 0 when there is nothing to average. An agent
+ * whose calls have not resolved yet is not an agent that is wrong 0% of the
+ * time, and the scorecard is used to decide which personas to cut — reporting
+ * "0%" for "no data" would get a good agent dropped.
+ */
 export type AgentScore = {
   agent: string;
   agentName: string;
   resolved: number;
   pending: number;
-  hitRate: number;
-  avgSignedReturnPct: number;
+  hitRate: number | null;
+  avgSignedReturnPct: number | null;
   /** Signed return weighted by the conviction the agent claimed. */
-  convictionWeightedReturnPct: number;
-  /** hitRate among calls made with conviction ≥ 0.7, to check whether conviction means anything. */
-  highConvictionHitRate: number;
+  convictionWeightedReturnPct: number | null;
+  /** How many resolved calls carried conviction ≥ 0.7. */
+  highConvictionCount: number;
+  /** hitRate among those calls, to check whether conviction means anything. */
+  highConvictionHitRate: number | null;
   byStance: Record<string, { n: number; hitRate: number; avgReturnPct: number }>;
 };
 
@@ -89,18 +97,21 @@ export class PredictionLog {
 
   /**
    * Scores every prediction old enough to have an outcome. A prediction resolves
-   * against the first mark at or after its horizon; predictions younger than the
-   * horizon stay pending rather than being scored against a partial move.
+   * against the first mark at or after its horizon (`horizonDays` calendar days,
+   * not trading days); predictions younger than that stay pending rather than
+   * being scored against a partial move.
    */
   evaluate(horizonDays: number, now = Date.now()): { resolved: ResolvedPrediction[]; scores: AgentScore[] } {
-    const marks = this.readMarks();
-    const bySymbol = new Map<string, Mark[]>();
-    for (const mark of marks) {
-      const list = bySymbol.get(mark.symbol) ?? [];
-      list.push(mark);
-      bySymbol.set(mark.symbol, list);
+    const bySymbol = new Map<string, { times: number[]; marks: Mark[] }>();
+    for (const mark of this.readMarks()) {
+      const entry = bySymbol.get(mark.symbol) ?? { times: [], marks: [] };
+      entry.marks.push(mark);
+      bySymbol.set(mark.symbol, entry);
     }
-    for (const list of bySymbol.values()) list.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+    for (const entry of bySymbol.values()) {
+      entry.marks.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+      entry.times = entry.marks.map((m) => Date.parse(m.ts));
+    }
 
     const horizonMs = horizonDays * 24 * 60 * 60 * 1000;
     const resolved: ResolvedPrediction[] = [];
@@ -108,8 +119,10 @@ export class PredictionLog {
 
     for (const prediction of this.readPredictions()) {
       const due = Date.parse(prediction.ts) + horizonMs;
-      const series = bySymbol.get(prediction.symbol) ?? [];
-      const exit = series.find((m) => Date.parse(m.ts) >= due);
+      const series = bySymbol.get(prediction.symbol);
+      // Binary search, not a scan: both logs grow every cycle, and a linear
+      // find here made scoring quadratic in the length of the simulation.
+      const exit = series ? series.marks[lowerBound(series.times, due)] : undefined;
 
       if (!exit || now < due || prediction.price <= 0) {
         pending.set(prediction.agent, (pending.get(prediction.agent) ?? 0) + 1);
@@ -135,22 +148,35 @@ export class PredictionLog {
     return { resolved, scores: score(resolved, pending) };
   }
 
-  /** A compact track record for one agent, injected into that agent's next prompt. */
-  trackRecordFor(agentId: string, horizonDays: number): string | null {
-    const { scores } = this.evaluate(horizonDays);
+  /**
+   * A compact track record for one agent, injected into that agent's next prompt.
+   *
+   * Takes pre-computed scores: the caller evaluates once per cycle and reuses the
+   * result across the panel. Calling `evaluate()` per agent re-read and re-scored
+   * the entire log six times a cycle, which grew into tens of seconds after a few
+   * months of history.
+   */
+  static trackRecordFor(scores: AgentScore[], agentId: string, horizonDays: number): string | null {
     const score = scores.find((s) => s.agent === agentId);
-    if (!score || score.resolved < 5) return null;
+    // Below this the numbers are pure noise and would only mislead the agent.
+    if (!score || score.resolved < 5 || score.hitRate === null) return null;
 
     const stances = Object.entries(score.byStance)
       .map(([stance, s]) => `${stance} ${s.n}× (${(s.hitRate * 100).toFixed(0)}% right, avg ${s.avgReturnPct.toFixed(2)}%)`)
       .join(', ');
 
+    const highConviction =
+      score.highConvictionCount === 0 || score.highConvictionHitRate === null
+        ? '  You have not yet made a call with conviction of 0.7 or more.'
+        : `  On the ${score.highConvictionCount} call(s) you made with conviction of 0.7 or more: ` +
+          `${(score.highConvictionHitRate * 100).toFixed(0)}% right.`;
+
     return [
-      `Your own track record on this account over the last ${horizonDays} trading days per call, ` +
+      `Your own track record on this account, measured ${horizonDays} calendar days after each call, ` +
         `across ${score.resolved} resolved calls:`,
       `  Directionally right ${(score.hitRate * 100).toFixed(0)}% of the time.`,
-      `  Average return in the direction you called: ${score.avgSignedReturnPct.toFixed(2)}%.`,
-      `  On calls you made with conviction of 0.7 or more: ${(score.highConvictionHitRate * 100).toFixed(0)}% right.`,
+      `  Average return in the direction you called: ${(score.avgSignedReturnPct ?? 0).toFixed(2)}%.`,
+      highConviction,
       `  By stance: ${stances}`,
       'This is a small sample and mostly noise, so do not overfit to it. Use it for one thing:',
       'if your high-conviction calls are no better than your low-conviction ones, your conviction',
@@ -194,15 +220,31 @@ function score(resolved: ResolvedPrediction[], pending: Map<string, number>): Ag
       hitRate: mean(rows.map((r) => (r.correct ? 1 : 0))),
       avgSignedReturnPct: mean(rows.map((r) => r.signedReturnPct)),
       convictionWeightedReturnPct: mean(rows.map((r) => r.signedReturnPct * r.conviction)),
+      highConvictionCount: highConviction.length,
       highConvictionHitRate: mean(highConviction.map((r) => (r.correct ? 1 : 0))),
       byStance,
     });
   }
 
-  return scores.sort((a, b) => b.avgSignedReturnPct - a.avgSignedReturnPct);
+  // Unscored agents sort last — they have not earned a place in the ranking
+  // either way.
+  return scores.sort((a, b) => (b.avgSignedReturnPct ?? -Infinity) - (a.avgSignedReturnPct ?? -Infinity));
 }
 
-const mean = (xs: number[]) => (xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length);
+const mean = (xs: number[]): number | null =>
+  xs.length === 0 ? null : xs.reduce((a, b) => a + b, 0) / xs.length;
+
+/** Index of the first value >= target, or `length` when there is none. */
+function lowerBound(sorted: number[], target: number): number {
+  let lo = 0;
+  let hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (sorted[mid]! < target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
 
 function readJsonl<T>(file: string): T[] {
   try {
