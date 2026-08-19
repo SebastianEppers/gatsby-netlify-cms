@@ -1,0 +1,1217 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Landingpages "Depot eröffnen"
+   Eigenständiges Stylesheet — die Seiten laden bewusst kein Bulma, damit
+   sie schnell bleiben und das Kampagnen-Design nicht mit dem Theme des
+   restlichen Projekts kollidiert. Alle Klassen sind mit `dl-` präfixiert.
+
+   TODO(Design): Die Markenfarben unten sind Annäherungen. Vor dem Livegang
+   durch die freigegebenen Werte aus den Styleguides von wallstreet:online
+   und Smartbroker+ ersetzen.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+$wo-navy: #0b2a4a; // Herkunftsmarke: wallstreet:online
+$wo-navy-dark: #071d34;
+$sb-blue: #0a5cd6; // Zielmarke: Smartbroker+
+$sb-blue-dark: #0847a6;
+$accent: #12b886; // Bestätigung, Ersparnis, Häkchen
+$accent-dark: #0c8a67;
+$signal: #ff7a1a; // CTA — die einzige orange Fläche der Seite
+$signal-dark: #ec6a08;
+
+$ink: #16202c;
+$ink-soft: #4b5a6b;
+$line: #dde5ee;
+$surface: #f4f7fb;
+$white: #fff;
+
+$radius: 12px;
+$radius-lg: 20px;
+$shell: 1120px;
+
+$shadow-sm: 0 1px 2px rgba(11, 42, 74, 0.08);
+$shadow-md: 0 6px 24px rgba(11, 42, 74, 0.1);
+$shadow-lg: 0 18px 48px rgba(11, 42, 74, 0.16);
+
+$bp-tablet: 768px;
+$bp-mobile: 560px;
+
+/* ── Grundlagen ─────────────────────────────────────────────────────── */
+
+.dl-page {
+  color: $ink;
+  background: $white;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+    Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
+
+/* Der Reset steht in `:where()`, damit er die Spezifität 0 behält und von
+   jeder Komponentenklasse geschlagen wird. Ohne das gewinnt `.dl-page h2`
+   gegen `.dl-h2` und schluckt still die Abstände der Komponenten. */
+:where(.dl-page) h1,
+:where(.dl-page) h2,
+:where(.dl-page) h3,
+:where(.dl-page) p,
+:where(.dl-page) ul,
+:where(.dl-page) ol,
+:where(.dl-page) figure {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.dl-page) ul,
+:where(.dl-page) ol {
+  list-style: none;
+}
+
+:where(.dl-page) a {
+  color: $sb-blue;
+}
+
+.dl-shell {
+  width: 100%;
+  max-width: $shell;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.dl-section {
+  padding: 72px 0;
+
+  &--tight {
+    padding: 48px 0;
+  }
+
+  &--surface {
+    background: $surface;
+  }
+
+  &--ink {
+    background: $wo-navy;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  @media (max-width: $bp-tablet) {
+    padding: 48px 0;
+  }
+}
+
+.dl-h1 {
+  font-size: 46px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+
+  @media (max-width: $bp-tablet) {
+    font-size: 33px;
+  }
+}
+
+.dl-h2 {
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 750;
+  margin-bottom: 12px;
+
+  @media (max-width: $bp-tablet) {
+    font-size: 25px;
+  }
+}
+
+.dl-h3 {
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.dl-lead {
+  font-size: 20px;
+  color: $ink-soft;
+  max-width: 60ch;
+
+  @media (max-width: $bp-tablet) {
+    font-size: 17px;
+  }
+}
+
+.dl-eyebrow {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: $sb-blue;
+  margin-bottom: 14px;
+}
+
+.dl-center {
+  text-align: center;
+
+  .dl-lead {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* ── Herkunftshinweis und Markenbrücke ──────────────────────────────── */
+
+.dl-continuity {
+  background: $wo-navy-dark;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 42px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  &__text strong {
+    color: $white;
+  }
+
+  /* `& &__back` statt `&__back`: schlägt den generischen Linkstil aus
+     `.dl-page a`, der sonst die Farbe überschreibt. */
+  & &__back {
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: underline;
+    white-space: nowrap;
+
+    &:hover {
+      color: $white;
+    }
+  }
+
+  @media (max-width: $bp-mobile) {
+    font-size: 13px;
+
+    /* Auf kleinen Displays kostet jede Zeile über dem CTA Conversion —
+       der Rücksprung steht zusätzlich im Fußbereich. */
+    &__back {
+      display: none;
+    }
+  }
+}
+
+.dl-header {
+  border-bottom: 1px solid $line;
+  background: $white;
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  @media (max-width: $bp-tablet) {
+    &__inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+  }
+}
+
+.dl-bridge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 800;
+  font-size: 19px;
+  white-space: nowrap;
+
+  &__mark--wo {
+    color: $wo-navy;
+  }
+
+  &__colon {
+    color: $signal;
+  }
+
+  &__mark--sb {
+    color: $sb-blue;
+  }
+
+  &__plus {
+    color: $accent;
+  }
+
+  /* Verbindungsstrich zwischen den Marken: die Reise als ein Weg. */
+  &__link {
+    width: 44px;
+    height: 2px;
+    background: linear-gradient(90deg, $wo-navy, $sb-blue);
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      right: -1px;
+      top: -4px;
+      border-left: 8px solid $sb-blue;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+  }
+}
+
+/* ── Fortschritt über beide Websites hinweg ─────────────────────────── */
+
+.dl-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: $ink-soft;
+
+  &__step {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    &:not(:last-child)::after {
+      content: '';
+      width: 22px;
+      height: 1px;
+      background: $line;
+      margin-left: 4px;
+    }
+
+    &.is-current {
+      color: $ink;
+      font-weight: 700;
+
+      .dl-progress__dot {
+        background: $sb-blue;
+        color: $white;
+        border-color: $sb-blue;
+      }
+    }
+
+    &.is-done .dl-progress__dot {
+      background: $accent;
+      color: $white;
+      border-color: $accent;
+    }
+  }
+
+  &__dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid $line;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: $white;
+    flex: none;
+  }
+
+  @media (max-width: $bp-mobile) {
+    &__label {
+      display: none;
+    }
+
+    &__step.is-current .dl-progress__label {
+      display: inline;
+    }
+  }
+}
+
+/* ── CTA ────────────────────────────────────────────────────────────── */
+
+.dl-cta {
+  margin-top: 28px;
+}
+
+/* Mit `.dl-page` qualifiziert, damit die Schriftfarbe nicht vom generischen
+   Linkstil `.dl-page a` überschrieben wird. */
+.dl-page .dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: $signal;
+  color: $white;
+  font-size: 19px;
+  font-weight: 750;
+  padding: 17px 30px;
+  border-radius: $radius;
+  text-decoration: none;
+  box-shadow: $shadow-md;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+
+  &:hover {
+    background: $signal-dark;
+    transform: translateY(-1px);
+    box-shadow: $shadow-lg;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &__arrow {
+    transition: transform 0.12s ease;
+  }
+
+  &:hover .dl-btn__arrow {
+    transform: translateX(3px);
+  }
+
+  &--secondary {
+    background: transparent;
+    color: $sb-blue;
+    box-shadow: inset 0 0 0 2px $sb-blue;
+
+    &:hover {
+      background: rgba(10, 92, 214, 0.06);
+      box-shadow: inset 0 0 0 2px $sb-blue;
+    }
+  }
+
+  @media (max-width: $bp-mobile) {
+    width: 100%;
+    justify-content: center;
+    font-size: 18px;
+  }
+}
+
+.dl-cta__subline {
+  margin-top: 10px;
+  font-size: 14px;
+  color: $ink-soft;
+}
+
+.dl-sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.97);
+  border-top: 1px solid $line;
+  box-shadow: 0 -6px 24px rgba(11, 42, 74, 0.12);
+  transform: translateY(110%);
+  transition: transform 0.2s ease;
+  visibility: hidden;
+
+  &.is-visible {
+    transform: translateY(0);
+    visibility: visible;
+  }
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  &__text {
+    font-weight: 700;
+  }
+
+  .dl-cta {
+    margin-top: 0;
+  }
+
+  .dl-btn {
+    padding: 13px 22px;
+    font-size: 17px;
+    box-shadow: none;
+  }
+
+  @media (max-width: $bp-mobile) {
+    &__text {
+      display: none;
+    }
+
+    &__inner {
+      display: block;
+    }
+  }
+}
+
+/* ── Hero ───────────────────────────────────────────────────────────── */
+
+.dl-hero {
+  padding: 64px 0 56px;
+
+  &--split .dl-shell {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  &--surface {
+    background: linear-gradient(180deg, $surface, $white);
+  }
+
+  &--ink {
+    background: radial-gradient(
+      120% 140% at 15% 0%,
+      $wo-navy 0%,
+      $wo-navy-dark 60%
+    );
+    color: $white;
+
+    .dl-lead {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .dl-eyebrow {
+      color: #7fd3ff;
+    }
+
+    /* Sekundärtext muss auf dunklem Grund aufgehellt werden — sonst steht
+       Graublau auf Marineblau und ist praktisch unlesbar. */
+    .dl-cta__subline {
+      color: rgba(255, 255, 255, 0.72);
+    }
+  }
+
+  @media (max-width: $bp-tablet) {
+    padding: 40px 0;
+
+    &--split .dl-shell {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+}
+
+.dl-hero--calc {
+  .dl-shell {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-areas:
+      'text panel'
+      'stats panel';
+    /* Zweite Zeile schluckt die Resthöhe des Rechners, sonst wird die erste
+       Zeile mitgedehnt und die Kennzahlen rutschen vom Text weg. */
+    grid-template-rows: auto 1fr;
+    gap: 28px 56px;
+    align-items: start;
+  }
+
+  &__text {
+    grid-area: text;
+  }
+
+  &__panel {
+    grid-area: panel;
+  }
+
+  &__stats {
+    grid-area: stats;
+  }
+
+  @media (max-width: $bp-tablet) {
+    .dl-shell {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        'text'
+        'panel'
+        'stats';
+      gap: 24px;
+    }
+  }
+}
+
+/* Kennzahlen-Trio: bleibt auch auf dem Smartphone dreispaltig, sonst
+   schiebt es den eigentlichen Inhalt aus dem sichtbaren Bereich. */
+.dl-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+
+  &__item {
+    background: $white;
+    border: 1px solid $line;
+    border-radius: $radius;
+    padding: 14px 16px;
+  }
+
+  &__value {
+    display: block;
+    font-size: 26px;
+    font-weight: 800;
+    color: $sb-blue;
+    line-height: 1.15;
+  }
+
+  &__label {
+    font-size: 14px;
+    color: $ink-soft;
+  }
+
+  @media (max-width: $bp-mobile) {
+    gap: 8px;
+
+    &__item {
+      padding: 10px 12px;
+    }
+
+    &__value {
+      font-size: 20px;
+    }
+
+    &__label {
+      font-size: 12px;
+    }
+  }
+}
+
+/* ── Karten und Raster ──────────────────────────────────────────────── */
+
+.dl-grid {
+  display: grid;
+  gap: 20px;
+
+  &--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  &--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  &--4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  @media (max-width: $bp-tablet) {
+    &--3,
+    &--4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: $bp-mobile) {
+    &--2,
+    &--3,
+    &--4 {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.dl-card {
+  background: $white;
+  border: 1px solid $line;
+  border-radius: $radius-lg;
+  padding: 24px;
+  box-shadow: $shadow-sm;
+
+  &--plain {
+    box-shadow: none;
+  }
+
+  &__value {
+    font-size: 34px;
+    font-weight: 800;
+    color: $sb-blue;
+    line-height: 1.1;
+    display: block;
+  }
+
+  &__label {
+    color: $ink-soft;
+    font-size: 15px;
+  }
+
+  p {
+    color: $ink-soft;
+    font-size: 16px;
+  }
+}
+
+.dl-panel {
+  background: $white;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-lg;
+  padding: 28px;
+
+  @media (max-width: $bp-mobile) {
+    padding: 20px;
+  }
+}
+
+/* ── Sicherheitszeile ───────────────────────────────────────────────── */
+
+.dl-trust {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+
+  &__item {
+    display: flex;
+    gap: 10px;
+    font-size: 15px;
+    align-items: flex-start;
+  }
+
+  &__check {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(18, 184, 134, 0.14);
+    margin-top: 2px;
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 3px;
+      width: 5px;
+      height: 10px;
+      border: solid $accent-dark;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+
+  &__title {
+    display: block;
+  }
+
+  &__text {
+    color: $ink-soft;
+  }
+
+  &--compact {
+    font-size: 14px;
+  }
+
+  @media (max-width: $bp-tablet) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: $bp-mobile) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Auszeichnungen (Variante A) ────────────────────────────────────── */
+
+.dl-award {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: $white;
+  border: 1px solid $line;
+  border-radius: $radius;
+  padding: 18px;
+
+  &__seal {
+    flex: none;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #ffd76a, #f3a712);
+    color: #5a3c00;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.1;
+    padding: 6px;
+  }
+
+  &__source {
+    display: block;
+    font-size: 13px;
+    color: $ink-soft;
+  }
+}
+
+.dl-stars {
+  color: #f3a712;
+  letter-spacing: 2px;
+  font-size: 18px;
+}
+
+/* ── Vergleichstabelle ──────────────────────────────────────────────── */
+
+.dl-table-wrap {
+  overflow-x: auto;
+  border-radius: $radius-lg;
+  border: 1px solid $line;
+  background: $white;
+}
+
+.dl-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+  font-size: 16px;
+
+  th,
+  td {
+    padding: 14px 18px;
+    text-align: left;
+    border-bottom: 1px solid $line;
+  }
+
+  thead th {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $ink-soft;
+    background: $surface;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .is-own {
+    background: rgba(10, 92, 214, 0.06);
+    font-weight: 700;
+    color: $sb-blue;
+  }
+
+  .dl-table__num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ── Kostenrechner (Variante B) ─────────────────────────────────────── */
+
+.dl-calc {
+  &__field {
+    margin-bottom: 22px;
+  }
+
+  &__label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  &__value {
+    color: $sb-blue;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__range {
+    width: 100%;
+    accent-color: $sb-blue;
+    height: 28px;
+  }
+
+  &__scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: $ink-soft;
+  }
+
+  &__result {
+    background: linear-gradient(140deg, $accent, $accent-dark);
+    color: $white;
+    border-radius: $radius-lg;
+    padding: 24px;
+    text-align: center;
+  }
+
+  &__amount {
+    display: block;
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+
+    @media (max-width: $bp-mobile) {
+      font-size: 40px;
+    }
+  }
+
+  &__amount-label {
+    font-size: 15px;
+    opacity: 0.92;
+  }
+}
+
+/* ── Schritte (Variante C) ──────────────────────────────────────────── */
+
+.dl-steps {
+  counter-reset: dl-step;
+
+  &__item {
+    position: relative;
+    padding: 0 0 32px 62px;
+    counter-increment: dl-step;
+
+    &::before {
+      content: counter(dl-step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: $sb-blue;
+      color: $white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    /* Verbindungslinie zwischen den Schritten */
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 48px;
+      bottom: 6px;
+      width: 2px;
+      background: $line;
+    }
+  }
+
+  &__time {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    color: $accent-dark;
+    background: rgba(18, 184, 134, 0.12);
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  p {
+    color: $ink-soft;
+  }
+}
+
+.dl-checklist {
+  &__item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid $line;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  &__box {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: rgba(18, 184, 134, 0.14);
+    position: relative;
+    margin-top: 3px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 3px;
+      width: 5px;
+      height: 10px;
+      border: solid $accent-dark;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+}
+
+/* ── Community (Variante D) ─────────────────────────────────────────── */
+
+.dl-quote {
+  background: $white;
+  border: 1px solid $line;
+  border-left: 3px solid $sb-blue;
+  border-radius: $radius;
+  padding: 20px;
+  font-size: 16px;
+
+  &__text {
+    color: $ink;
+  }
+
+  &__meta {
+    margin-top: 12px;
+    font-size: 14px;
+    color: $ink-soft;
+  }
+}
+
+.dl-watchlist {
+  border-radius: $radius-lg;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 16px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.6);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: $white;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  &__name {
+    font-weight: 700;
+  }
+
+  &__price {
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  &__change {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+
+    &.is-up {
+      color: #35d6a0;
+    }
+
+    &.is-down {
+      color: #ff7a7a;
+    }
+  }
+
+  &__action {
+    font-size: 13px;
+    font-weight: 700;
+    color: $wo-navy;
+    background: $white;
+    border-radius: 999px;
+    padding: 5px 12px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+}
+
+/* ── Fragen ─────────────────────────────────────────────────────────── */
+
+.dl-faq {
+  max-width: 780px;
+  margin: 0 auto;
+  border-top: 1px solid $line;
+
+  &__item {
+    border-bottom: 1px solid $line;
+  }
+
+  &__question {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: none;
+    border: 0;
+    padding: 18px 0;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: inherit;
+    color: $ink;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    position: relative;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      background: $sb-blue;
+      transition: transform 0.15s ease;
+    }
+
+    &::before {
+      left: 0;
+      top: 6px;
+      width: 14px;
+      height: 2px;
+    }
+
+    &::after {
+      left: 6px;
+      top: 0;
+      width: 2px;
+      height: 14px;
+    }
+  }
+
+  &__item.is-open &__icon::after {
+    transform: scaleY(0);
+  }
+
+  &__answer {
+    padding: 0 0 20px;
+    color: $ink-soft;
+    max-width: 68ch;
+  }
+}
+
+/* ── Fußbereich ─────────────────────────────────────────────────────── */
+
+.dl-footer {
+  background: $wo-navy-dark;
+  color: rgba(255, 255, 255, 0.62);
+  padding: 40px 0 100px; /* unten Platz für die mitlaufende CTA-Leiste */
+  font-size: 14px;
+  line-height: 1.55;
+
+  strong {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  &__legal p {
+    margin-bottom: 12px;
+    max-width: 80ch;
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+
+    a {
+      color: rgba(255, 255, 255, 0.75);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+/* ── Prüfmodus (?review=1) ──────────────────────────────────────────── */
+
+.dl-review {
+  background: #fff4d6;
+  border-bottom: 2px solid #f3a712;
+  color: #5a3c00;
+  padding: 18px 0;
+  font-size: 14px;
+
+  &__title {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  &__hint {
+    margin-bottom: 12px;
+  }
+
+  &__list li {
+    padding: 6px 0;
+    border-top: 1px solid rgba(90, 60, 0, 0.16);
+  }
+
+  &__source {
+    opacity: 0.8;
+  }
+}
+
+/* ── Variantenübersicht (/depot-eroeffnen/) ─────────────────────────── */
+
+.dl-variant-list {
+  display: grid;
+  gap: 16px;
+
+  &__item {
+    border: 1px solid $line;
+    border-radius: $radius;
+    padding: 18px 20px;
+    background: $white;
+  }
+
+  &__id {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: $wo-navy;
+    color: $white;
+    font-weight: 800;
+    font-size: 14px;
+    margin-right: 10px;
+  }
+
+  a {
+    font-weight: 700;
+  }
+
+  p {
+    color: $ink-soft;
+    font-size: 15px;
+    margin-top: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-page * {
+    transition: none !important;
+  }
+}
