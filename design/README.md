@@ -22,6 +22,34 @@ Datei im Browser öffnen genügt, es wird kein Build benötigt.
 7. **Methodik** – Gewichtung der vier Bewertungsdimensionen (35 / 25 / 20 / 20).
 8. **FAQ + Werbehinweis** – SEO-Text und rechtlich nötige Affiliate-Kennzeichnung.
 
+## BörsenNews Design System
+
+Der Entwurf übernimmt die Portal-Optik von boersennews.de statt eines eigenen Looks:
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `--bar` | `#1C1C1C` | Kursleiste ganz oben (Indizes mit Grün/Rot) |
+| `--brand` | `#2E7D32` | Grüner Markenbalken, aktive Navigation, primäre Buttons |
+| `--brand-soft` | `#E9F3E9` | Flächen für aktive Filter, Hinweisboxen |
+| `--gold` (Akzent) | `#E38A00` | Smartbroker-Orange: Platz-1-Markierung, Header-CTA |
+| `--link` | `#0B5DA5` | Textlinks, Breadcrumb |
+| `--yes` / `--no` | `#00893C` / `#D0021B` | Kursgrün/-rot, Ja/Nein in der Matrix |
+| `--page` / `--card` | `#EDEFEC` / `#FFFFFF` | Grauer Seitenhintergrund, weiße Module |
+| `--r` | `4px` | Kantenradius (flach/boxig wie im Portal) |
+
+- **Schrift:** Open Sans 400/600/700, Basisgröße 15 px, kompakte Zeilenabstände.
+- **Kopfbereich:** dreizeilig wie auf boersennews.de – Kursticker (dunkel), grüner Markenbalken mit
+  Suche, Login und orangem „Smartbroker+ Depot“-Button, darunter die weiße Hauptnavigation mit
+  grüner Aktiv-Unterstreichung.
+- **Module:** weiße Boxen mit 1 px Rahmen, minimalem Schatten, Überschrift mit grüner Unterlinie.
+- **Farb-Logik:** Grün ist die Portal- und Aktionsfarbe, Orange bleibt exklusiv für Smartbroker+
+  bzw. Platz 1 reserviert – dieselbe Zuordnung wie im bestehenden Header-Button.
+
+> Die Werte sind aus dem Screenshot der Startseite abgeleitet, weil die Domain aus der
+> Entwicklungsumgebung nicht erreichbar war. Vor der Umsetzung bitte gegen die echten
+> CSS-Variablen/SASS-Tokens des Portals ersetzen – dafür genügt es, den Token-Block am Anfang
+> der Datei auszutauschen.
+
 ## Bewusste Entscheidungen
 
 - **Smartbroker+ auf Platz 1** in der Standardsortierung „Empfehlung der Redaktion“; bei allen
@@ -30,7 +58,8 @@ Datei im Browser öffnen genügt, es wird kein Build benötigt.
 - **Partnerangebote sind mit „Anzeige“ markiert**, CTAs mit `*`, dazu ein Werbehinweis-Block.
 - **Zwei Ansichten statt einer Riesentabelle**: Übersicht für die Vorauswahl, Matrix für den
   Direktvergleich. Auf Mobilgeräten bleibt die Liste vollständig nutzbar.
-- **Light- und Dark-Mode** über CSS-Custom-Properties.
+- **Light- und Dark-Mode** über CSS-Custom-Properties (Dark-Variante als Vorschlag, falls das
+  Portal sie noch nicht führt).
 
 ## Offene Punkte vor Umsetzung
 
