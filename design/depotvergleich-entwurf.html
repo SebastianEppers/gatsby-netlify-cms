@@ -1,0 +1,804 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BörsenNews Depotvergleich</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+
+<style>
+:root{
+  --ink:#0B1A33;
+  --ink-2:#42546F;
+  --ink-3:#6B7B94;
+  --page:#F3F6FB;
+  --card:#FFFFFF;
+  --card-2:#F8FAFD;
+  --line:#DEE5F0;
+  --line-strong:#C4D0E2;
+  --brand:#12386E;
+  --brand-soft:#E8EFFA;
+  --on-brand:#FFFFFF;
+  --gold:#C98A16;
+  --gold-bg:#FBF1DC;
+  --gold-line:#E8C784;
+  --yes:#127A55;
+  --no:#B23A2C;
+  --shadow:0 1px 2px rgba(11,26,51,.06), 0 8px 24px -14px rgba(11,26,51,.28);
+  --shadow-lift:0 2px 4px rgba(11,26,51,.08), 0 18px 40px -18px rgba(11,26,51,.35);
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#E8EEF8;
+    --ink-2:#AFBDD2;
+    --ink-3:#8494AC;
+    --page:#0A1120;
+    --card:#111C30;
+    --card-2:#16233A;
+    --line:#24334D;
+    --line-strong:#33455F;
+    --brand:#8FB4EC;
+    --brand-soft:#17263E;
+    --on-brand:#0A1120;
+    --gold:#EDB758;
+    --gold-bg:#2A2113;
+    --gold-line:#5C4620;
+    --yes:#4FBE93;
+    --no:#E1766A;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.8);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.5), 0 18px 40px -18px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#E8EEF8; --ink-2:#AFBDD2; --ink-3:#8494AC;
+  --page:#0A1120; --card:#111C30; --card-2:#16233A;
+  --line:#24334D; --line-strong:#33455F;
+  --brand:#8FB4EC; --brand-soft:#17263E; --on-brand:#0A1120;
+  --gold:#EDB758; --gold-bg:#2A2113; --gold-line:#5C4620;
+  --yes:#4FBE93; --no:#E1766A;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.8);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.5), 0 18px 40px -18px rgba(0,0,0,.9);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--page);
+  color:var(--ink);
+  font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:Archivo,"Arial Narrow",Helvetica,sans-serif;margin:0;text-wrap:balance;letter-spacing:-.01em}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:1260px;margin:0 auto;padding:0 20px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+
+/* ---------- Kopfbereich ---------- */
+.topbar{background:var(--brand);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .topbar{background:#0E1B30;border-bottom:1px solid var(--line)}}
+:root[data-theme="dark"] .topbar{background:#0E1B30;border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:26px;height:56px}
+.logo{font-family:Archivo;font-weight:800;font-size:19px;letter-spacing:-.02em;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo span{color:var(--gold-line)}
+.topnav{display:flex;gap:20px;font-size:14.5px}
+.topnav a{opacity:.82;text-decoration:none}
+.topnav a:hover{opacity:1;text-decoration:underline}
+.topnav a[aria-current]{opacity:1;font-weight:600;box-shadow:inset 0 -2px 0 var(--gold-line)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.ticker{display:flex;gap:14px;font-family:"IBM Plex Mono",monospace;font-size:12px;opacity:.9}
+.ticker b{font-weight:500}
+.up{color:#7FE0B0}.down{color:#FF9C8E}
+@media(max-width:900px){.topnav,.ticker{display:none}}
+
+.crumbs{font-size:13px;color:var(--ink-3);padding:14px 0 0}
+.crumbs a{text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+
+/* ---------- Hero ---------- */
+.hero{padding:18px 0 26px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;align-items:start}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:24px}}
+h1{font-size:clamp(30px,4.2vw,44px);font-weight:800;line-height:1.08;margin:10px 0 12px}
+.lede{font-size:17.5px;color:var(--ink-2);max-width:60ch}
+.trust{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:13.5px;color:var(--ink-2)}
+.trust b{font-weight:600;color:var(--ink)}
+.trust i{font-style:normal;color:var(--yes);margin-right:6px;font-weight:700}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.assist{padding:18px}
+.assist h3{font-size:15px;font-weight:700;margin-bottom:2px}
+.assist p{margin:0 0 14px;font-size:13.5px;color:var(--ink-3)}
+.assist-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+label.fld{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+select,input[type=text]{
+  width:100%;padding:9px 10px;border:1px solid var(--line-strong);border-radius:8px;
+  background:var(--card-2);color:var(--ink);font:inherit;font-size:14px;
+}
+select:focus,input:focus,button:focus-visible,.chip:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* ---------- Filterleiste ---------- */
+.filterbar{position:sticky;top:0;z-index:30;background:var(--page);border-bottom:1px solid var(--line);padding:12px 0}
+.filterbar .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line-strong);background:var(--card);border-radius:999px;
+  padding:6px 13px;font-size:13.5px;font-weight:600;color:var(--ink-2);cursor:pointer;
+  transition:background .12s,border-color .12s,color .12s;
+}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.spacer{flex:1}
+.sortwrap{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-3)}
+.sortwrap select{width:auto;min-width:190px}
+.viewtoggle{display:flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
+.viewtoggle button{background:var(--card);border:0;padding:8px 14px;font-size:13.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.viewtoggle button[aria-selected="true"]{background:var(--brand-soft);color:var(--brand)}
+.resultline{font-size:13.5px;color:var(--ink-3);padding:14px 0 10px}
+.resultline b{color:var(--ink)}
+
+/* ---------- Top-3 Karten ---------- */
+.podium{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:16px;margin:6px 0 26px}
+@media(max-width:980px){.podium{grid-template-columns:1fr}}
+.pcard{position:relative;padding:20px;display:flex;flex-direction:column;gap:14px}
+.pcard.first{border-color:var(--gold-line);box-shadow:var(--shadow-lift)}
+.pcard.first::before{content:"";position:absolute;inset:-1px -1px auto;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold-line));border-radius:var(--r) var(--r) 0 0}
+.ribbon{position:absolute;top:-11px;left:20px;background:var(--gold-bg);border:1px solid var(--gold-line);color:var(--gold);
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+.pcard-head{display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;border-radius:9px;display:grid;place-items:center;font-family:Archivo;font-weight:800;font-size:15px;color:#fff;flex:none;letter-spacing:-.02em}
+.pname{font-size:19px;font-weight:700;line-height:1.15}
+.pprov{font-size:12.5px;color:var(--ink-3)}
+.rank{margin-left:auto;font-family:Archivo;font-weight:800;font-size:26px;color:var(--line-strong)}
+.pcard.first .rank{color:var(--gold)}
+.score{display:flex;align-items:center;gap:10px}
+.score-num{font-family:Archivo;font-weight:800;font-size:22px;letter-spacing:-.02em}
+.score-lab{font-size:13px;font-weight:600;color:var(--ink-2)}
+.bars{display:flex;gap:3px}
+.bars i{width:14px;height:7px;border-radius:2px;background:var(--line-strong);display:block}
+.bars i.on{background:var(--gold)}
+.bars i.half{background:linear-gradient(90deg,var(--gold) 50%,var(--line-strong) 50%)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;font-weight:600;text-align:right;font-family:"IBM Plex Mono",monospace;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:5px;background:var(--brand-soft);color:var(--brand)}
+.tag.bonus{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-line)}
+.cta{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:15px;padding:11px 16px;border-radius:8px;
+  background:var(--brand);color:var(--on-brand);border:1px solid var(--brand);cursor:pointer;transition:transform .1s,filter .12s}
+.cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.pcard.first .cta{background:var(--gold);border-color:var(--gold);color:#231803}
+.cta-ghost{background:transparent;color:var(--brand);border-color:var(--line-strong)}
+.mini{font-size:11.5px;color:var(--ink-3);text-align:center;margin-top:-6px}
+
+/* ---------- Ergebnisliste ---------- */
+.listhead,.row{display:grid;grid-template-columns:44px 2.05fr 1fr .9fr 1fr .9fr 196px;gap:14px;align-items:center}
+.listhead{padding:0 18px 8px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-family:"IBM Plex Mono",monospace}
+.listhead span{cursor:pointer;user-select:none}
+.listhead span:hover{color:var(--brand)}
+.listhead span.sorted{color:var(--brand);font-weight:600}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;transition:border-color .12s,box-shadow .12s}
+.item:hover{border-color:var(--line-strong);box-shadow:var(--shadow-lift)}
+.item.top{border-color:var(--gold-line)}
+.row{padding:16px 18px}
+.rcell-rank{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rnum{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:Archivo;font-weight:700;font-size:14px;
+  background:var(--card-2);border:1px solid var(--line);color:var(--ink-2)}
+.item.top .rnum{background:var(--gold);border-color:var(--gold);color:#231803}
+.rcell-name{display:flex;align-items:center;gap:12px;min-width:0}
+.rname{font-size:16.5px;font-weight:700;line-height:1.2}
+.rsub{font-size:12.5px;color:var(--ink-3)}
+.anz{font-size:10px;font-family:"IBM Plex Mono",monospace;color:var(--ink-3);border:1px solid var(--line);padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px}
+.metric{display:flex;flex-direction:column;gap:2px;min-width:0}
+.metric b{font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.metric small{font-size:11.5px;color:var(--ink-3);line-height:1.3}
+.rcell-cta{display:flex;flex-direction:column;gap:6px}
+.cta.sm{padding:9px 12px;font-size:14px}
+.linkline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;white-space:nowrap}
+.detailbtn{background:none;border:0;padding:0;color:var(--brand);font-weight:600;cursor:pointer;font-size:12.5px}
+.detailbtn:hover{text-decoration:underline}
+.cmp{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-3);cursor:pointer}
+.cmp input{accent-color:var(--brand);width:14px;height:14px}
+@media(max-width:1080px){
+  .listhead{display:none}
+  .row{grid-template-columns:38px minmax(0,1fr);grid-template-areas:"r n" "m m" "c c";row-gap:14px;gap:12px}
+  .rcell-rank{grid-area:r;align-self:start}
+  .rcell-name{grid-area:n}
+  .metrics{grid-area:m;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;
+    border-top:1px solid var(--line);padding-top:12px}
+  .metric small{font-size:11px}
+  .rcell-cta{grid-area:c;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+  .rcell-cta .cta{flex:1}
+  .cmpbar .wrap{gap:10px}
+  .cmpbar .sel{max-width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .cmpbar .spacer{display:none}
+  .cmpbar .cta{width:100%}
+}
+@media(min-width:1081px){.metrics{display:contents}}
+.detail{border-top:1px solid var(--line);background:var(--card-2);padding:18px;display:none}
+.item.open .detail{display:block}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 28px}
+.dgroup h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-family:"IBM Plex Mono",monospace;margin-bottom:8px;font-weight:500}
+.dlist{display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.dline{display:flex;justify-content:space-between;gap:14px;border-bottom:1px dotted var(--line);padding-bottom:4px}
+.dline span:first-child{flex:1 1 auto;min-width:0;color:var(--ink-2)}
+.dline span:last-child{flex:0 1 auto;max-width:62%}
+.dline.stack{flex-direction:column;gap:1px}
+.dline.stack span:last-child{text-align:left;max-width:100%}
+.dline span:last-child{font-weight:600;text-align:right}
+.ok{color:var(--yes);font-weight:700}
+.nok{color:var(--no);font-weight:700}
+
+/* ---------- Matrix ---------- */
+.matrixwrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:13.5px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody th{
+  position:sticky;left:0;background:var(--card-2);font-weight:600;color:var(--ink-2);font-size:13px;
+  width:230px;min-width:230px;border-right:1px solid var(--line);z-index:2;
+}
+thead th{position:sticky;top:59px;background:var(--card);z-index:3;border-bottom:2px solid var(--line-strong);padding:16px 14px}
+thead th:first-child{left:0;z-index:4;background:var(--card-2)}
+td{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:13px}
+tr:hover td{background:var(--brand-soft)}
+.mh{display:flex;flex-direction:column;gap:8px;min-width:186px;height:100%}
+.mh .cta{margin-top:auto}
+.mh-top .tag{margin-left:auto}
+td.goldcol .ok,td.goldcol .nok{filter:none}
+th.goldcol .cta{background:var(--gold);border-color:var(--gold);color:#231803}
+.mh-top{display:flex;align-items:center;gap:9px}
+.mh-name{font-family:Archivo;font-weight:700;font-size:15px}
+col.gold,td.goldcol{background:var(--gold-bg)}
+tr:hover td.goldcol{background:var(--gold-bg);filter:brightness(.98)}
+.matrix-note{font-size:12.5px;color:var(--ink-3);padding:10px 2px 0}
+
+/* ---------- Sektionen unten ---------- */
+section.block{margin:38px 0}
+h2{font-size:clamp(21px,2.4vw,27px);font-weight:700;margin-bottom:6px}
+.sub{color:var(--ink-2);max-width:68ch;margin-bottom:18px}
+.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+.crit .panel{padding:16px}
+.crit h4{font-size:15px;font-weight:700;margin-bottom:4px}
+.crit p{margin:0;font-size:13.5px;color:var(--ink-2)}
+.weight{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--brand);font-weight:600}
+.wbar{height:5px;border-radius:3px;background:var(--line);margin-top:9px;overflow:hidden}
+.wbar i{display:block;height:100%;background:var(--brand)}
+details.faq{border-bottom:1px solid var(--line);padding:14px 2px}
+details.faq summary{cursor:pointer;font-weight:600;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";color:var(--brand);font-family:"IBM Plex Mono",monospace;font-size:19px;line-height:1}
+details.faq[open] summary::after{content:"–"}
+details.faq p{color:var(--ink-2);margin:10px 0 0;max-width:78ch;font-size:14.5px}
+.disclaimer{background:var(--card-2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;font-size:13px;color:var(--ink-2);max-width:none}
+.disclaimer b{color:var(--ink)}
+footer{border-top:1px solid var(--line);margin-top:44px;padding:22px 0 60px;font-size:13px;color:var(--ink-3)}
+
+/* Vergleichs-Leiste */
+.cmpbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line-strong);
+  box-shadow:0 -8px 24px -16px rgba(11,26,51,.5);transform:translateY(105%);transition:transform .18s ease}
+.cmpbar.show{transform:none}
+.cmpbar .wrap{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.cmpbar .sel{display:flex;gap:8px;flex-wrap:wrap}
+.selchip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 4px;font-size:13px;font-weight:600}
+.selchip button{background:none;border:0;cursor:pointer;color:var(--ink-3);font-size:15px;line-height:1;padding:0 3px}
+.mark.xs{width:24px;height:24px;border-radius:6px;font-size:10px}
+
+/* Anmerkungs-Marker für den Entwurf */
+.note{background:var(--brand-soft);border-left:3px solid var(--brand);border-radius:0 8px 8px 0;padding:10px 14px;font-size:13px;color:var(--ink-2);margin:0 0 18px}
+.note b{color:var(--brand);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="#">Börsen<span>News</span></a>
+    <nav class="topnav">
+      <a href="#">Kurse</a>
+      <a href="#">News</a>
+      <a href="#">Analysen</a>
+      <a href="#" aria-current="page">Broker &amp; Depots</a>
+      <a href="#">Wissen</a>
+    </nav>
+    <div class="topbar-right">
+      <div class="ticker">
+        <span>DAX <b class="up">24.612 +0,84 %</b></span>
+        <span>MDAX <b class="down">30.104 −0,21 %</b></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap crumbs"><a href="#">Startseite</a> › <a href="#">Finanzen</a> › <a href="#">Broker</a> › Depotvergleich</div>
+
+<div class="wrap hero">
+  <div class="hero-grid">
+    <div>
+      <p class="eyebrow">Depotvergleich · Stand 08/2026</p>
+      <h1>Depot-Vergleich 2026: 14 Broker im Test</h1>
+      <p class="lede">Ordergebühren, Sparplan-Angebot, Zinsen und Handelsplätze aller relevanten Anbieter in Deutschland – nach den Kriterien der BörsenNews-Redaktion bewertet und tagesaktuell gepflegt.</p>
+      <div class="trust">
+        <span><i>✓</i><b>14 Anbieter</b> mit über 40 Einzelkriterien</span>
+        <span><i>✓</i>Konditionen geprüft am <b>18.08.2026</b></span>
+        <span><i>✓</i>Redaktionell unabhängig, <b>Partnerlinks gekennzeichnet</b></span>
+      </div>
+    </div>
+
+    <div class="panel assist">
+      <h3>Passendes Depot finden</h3>
+      <p>Drei Angaben genügen – wir gewichten die Kosten für dein Profil.</p>
+      <div class="assist-row">
+        <div>
+          <label class="fld" for="a1">Was hast du vor?</label>
+          <select id="a1">
+            <option>ETF-Sparplan</option>
+            <option>Einzelaktien kaufen</option>
+            <option>Aktiv traden</option>
+            <option>Depot übertragen</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld" for="a2">Ordergröße</label>
+          <select id="a2">
+            <option>bis 500 €</option>
+            <option selected>500 – 2.000 €</option>
+            <option>2.000 – 10.000 €</option>
+            <option>über 10.000 €</option>
+          </select>
+        </div>
+      </div>
+      <div class="assist-row">
+        <div>
+          <label class="fld" for="a3">Orders pro Monat</label>
+          <select id="a3"><option>1 – 2</option><option>3 – 10</option><option>mehr als 10</option></select>
+        </div>
+        <div>
+          <label class="fld" for="a4">Sparrate mtl.</label>
+          <select id="a4"><option>25 €</option><option selected>100 €</option><option>250 €</option><option>500 € +</option></select>
+        </div>
+      </div>
+      <button class="cta" type="button" onclick="document.getElementById('ergebnisse').scrollIntoView({behavior:'smooth'})">Depots vergleichen</button>
+    </div>
+  </div>
+</div>
+
+<div class="filterbar">
+  <div class="wrap">
+    <div class="chips" id="chips"></div>
+    <div class="spacer"></div>
+    <div class="sortwrap">
+      <label for="sort">Sortierung</label>
+      <select id="sort">
+        <option value="rank">Empfehlung der Redaktion</option>
+        <option value="score">Testnote</option>
+        <option value="order">Ordergebühr (500 €)</option>
+        <option value="etf">Kostenlose ETF-Sparpläne</option>
+        <option value="zins">Zinsen auf Guthaben</option>
+      </select>
+    </div>
+    <div class="viewtoggle" role="tablist">
+      <button role="tab" id="v-list" aria-selected="true" onclick="setView('list')">Übersicht</button>
+      <button role="tab" id="v-matrix" aria-selected="false" onclick="setView('matrix')">Detailvergleich</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="ergebnisse">
+  <p class="note"><b>Entwurf-Hinweis</b>Alle Konditionen sind Platzhalter-Werte zur Layout-Abstimmung und müssen vor Livegang aus der Redaktions-Datenbank befüllt und rechtlich geprüft werden. Anbieter-Logos sind durch Monogramme ersetzt.</p>
+
+  <div id="listview">
+    <p class="resultline" id="resultline"></p>
+
+    <div class="podium" id="podium"></div>
+
+    <div class="listhead">
+      <span></span><span>Anbieter</span>
+      <span data-sort="order">Order 500 €</span>
+      <span data-sort="depot">Depotgebühr</span>
+      <span data-sort="etf">ETF-Sparpläne</span>
+      <span data-sort="zins">Zinsen p. a.</span>
+      <span></span>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <div id="matrixview" style="display:none">
+    <p class="resultline">Direktvergleich von <b id="cmpcount">4</b> Anbietern – Auswahl über die Checkboxen in der Übersicht, maximal 4 gleichzeitig.</p>
+    <div class="matrixwrap"><table id="matrix"></table></div>
+    <p class="matrix-note">Alle Angaben ohne Gewähr. Fremdkosten der Handelsplätze sowie Fremdwährungsgebühren sind nicht enthalten.</p>
+  </div>
+
+  <section class="block">
+    <h2>So bewertet die BörsenNews-Redaktion</h2>
+    <p class="sub">Jeder Anbieter durchläuft denselben Katalog aus 41 Einzelkriterien. Die Gewichtung orientiert sich daran, was Privatanlegerinnen und -anleger über die Haltedauer tatsächlich Geld kostet.</p>
+    <div class="crit">
+      <div class="panel">
+        <h4>Kosten</h4><p>Order- und Depotgebühren, Sparplan-Ausführung, Fremdkostenpauschalen.</p>
+        <div class="weight">35 %</div><div class="wbar"><i style="width:35%"></i></div>
+      </div>
+      <div class="panel">
+        <h4>Angebot</h4><p>Handelsplätze, Wertpapierauswahl, Anzahl sparplanfähiger ETFs und Aktien.</p>
+        <div class="weight">25 %</div><div class="wbar"><i style="width:25%"></i></div>
+      </div>
+      <div class="panel">
+        <h4>Bedienung</h4><p>App, Web-Depot, Ordertypen, Depoteröffnung und Ident-Verfahren.</p>
+        <div class="weight">20 %</div><div class="wbar"><i style="width:20%"></i></div>
+      </div>
+      <div class="panel">
+        <h4>Service &amp; Sicherheit</h4><p>Erreichbarkeit, Steuerabwicklung, Einlagensicherung, Depotführende Bank.</p>
+        <div class="weight">20 %</div><div class="wbar"><i style="width:20%"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Häufige Fragen zum Depotvergleich</h2>
+    <details class="faq" open><summary>Was kostet ein Wertpapierdepot?</summary>
+      <p>Die meisten Direktbanken und Neobroker führen das Depot kostenlos. Entscheidend sind die Ordergebühren: Sie reichen von 0 € bei Neobrokern bis zu prozentualen Modellen mit 40 € und mehr pro Order bei Filialbanken. Bei einem Sparplan mit 100 € monatlich macht schon eine Ausführungsgebühr von 1,50 % über 20 Jahre einen vierstelligen Unterschied.</p>
+    </details>
+    <details class="faq"><summary>Wie wechsle ich mein Depot zu einem anderen Anbieter?</summary>
+      <p>Ein Depotübertrag ist in Deutschland kostenlos. Der neue Anbieter stellt den Übertragsauftrag, die Wertpapiere werden mit ihren Anschaffungsdaten übertragen – ein Verkauf ist nicht nötig, es fällt also keine Abgeltungssteuer an. Der Vorgang dauert in der Regel zwei bis vier Wochen.</p>
+    </details>
+    <details class="faq"><summary>Sind meine Wertpapiere bei einem Neobroker sicher?</summary>
+      <p>Wertpapiere sind Sondervermögen und bleiben auch bei einer Insolvenz des Brokers dein Eigentum. Nur das Guthaben auf dem Verrechnungskonto fällt unter die Einlagensicherung – hier lohnt der Blick auf die depotführende Bank, die wir im Detailvergleich für jeden Anbieter ausweisen.</p>
+    </details>
+    <details class="faq"><summary>Was bedeutet die Kennzeichnung „Anzeige“ in dieser Tabelle?</summary>
+      <p>Für einige Anbieter erhält BörsenNews eine Vergütung, wenn über unsere Links ein Depot eröffnet wird. Das finanziert diesen Vergleich, beeinflusst aber weder Testnote noch Kriterienkatalog. Die Reihenfolge in der Standardsortierung „Empfehlung der Redaktion“ ergibt sich aus der Bewertung; Partnerangebote sind zusätzlich mit „Anzeige“ gekennzeichnet.</p>
+    </details>
+  </section>
+
+  <section class="block">
+    <p class="disclaimer"><b>Werbehinweis &amp; Haftungsausschluss.</b> Mit * gekennzeichnete Links sind Partnerlinks. Alle Angaben beruhen auf den Preis- und Leistungsverzeichnissen der Anbieter zum genannten Stichtag und stellen keine Anlageberatung oder Kaufempfehlung dar. Wertpapiere unterliegen Kursschwankungen; Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich. Die Redaktion prüft die Konditionen regelmäßig, eine Gewähr für Vollständigkeit und Richtigkeit kann nicht übernommen werden.</p>
+  </section>
+</main>
+
+<footer><div class="wrap">© 2026 BörsenNews · Entwurf Depotvergleich · Impressum · Datenschutz</div></footer>
+
+<div class="cmpbar" id="cmpbar">
+  <div class="wrap">
+    <strong style="font-size:14px">Vergleichen:</strong>
+    <div class="sel" id="cmpsel"></div>
+    <div class="spacer"></div>
+    <button class="cta sm" style="width:auto" onclick="setView('matrix')">Detailvergleich öffnen</button>
+  </div>
+</div>
+
+<script>
+const BROKER = [
+ {id:"sbp",name:"Smartbroker+",prov:"Smartbroker AG",col:"#0E4C92",mono:"S+",score:4.7,lab:"Sehr gut",partner:true,
+  depot:"0 €",order:"0 €",orderNum:0,orderNote:"gettex & LS ab 500 € Ordervolumen, sonst 1 €",xetra:"ab 2,99 €",
+  etfFree:1100,etfTotal:2300,aktienSp:7400,spKosten:"0 €",rate:"ab 1 €",zins:2.5,
+  plaetze:"gettex, LS Exchange, Xetra, alle dt. Parkettbörsen",
+  wp:["Aktien","ETFs","Fonds","Anleihen","Derivate","Krypto-ETPs"],
+  order_typ:"Limit, Stop, Trailing-Stop, OCO",kapest:true,kredit:true,unterdepot:true,
+  ios:4.3,android:4.6,ident:"Video / eID",bank:"Baader Bank AG",sicherung:"gesetzl. + EdB",
+  bonus:"80 € ETF-Bonus",tags:["Sparplan","Trading","Zinsen"],
+  usp:"Nullprovision ab 500 €, breite Börsenauswahl und Tagesgeld in einem Konto.",
+  flags:["sparplan","aktien","einsteiger","vieltrader","zinsen","krypto"]},
+
+ {id:"scal",name:"Scalable Capital",prov:"Scalable Capital GmbH",col:"#1A2B4C",mono:"SC",score:4.5,lab:"Sehr gut",partner:true,
+  depot:"0 €",order:"0,99 €",orderNum:0.99,orderNote:"Free Broker; PRIME+ 4,99 €/Monat mit 0 € Orders",xetra:"3,99 €",
+  etfFree:2500,etfTotal:2700,aktienSp:1500,spKosten:"0 €",rate:"ab 1 €",zins:2.3,
+  plaetze:"gettex, Xetra",wp:["Aktien","ETFs","Fonds","Anleihen","Krypto"],
+  order_typ:"Limit, Stop, Trailing-Stop",kapest:true,kredit:true,unterdepot:false,
+  ios:4.6,android:4.1,ident:"Video / eID",bank:"Baader Bank AG",sicherung:"gesetzl. + EdB",
+  bonus:"",tags:["Sparplan","Zinsen"],usp:"Größte Auswahl kostenloser ETF-Sparpläne mit flexiblen Intervallen.",
+  flags:["sparplan","aktien","einsteiger","zinsen","krypto"]},
+
+ {id:"trep",name:"Trade Republic",prov:"Trade Republic Bank GmbH",col:"#111111",mono:"TR",score:4.4,lab:"Sehr gut",partner:true,
+  depot:"0 €",order:"1 €",orderNum:1,orderNote:"Fremdkostenpauschale je Order",xetra:"nicht möglich",
+  etfFree:2400,etfTotal:2400,aktienSp:2600,spKosten:"0 €",rate:"ab 1 €",zins:2.0,
+  plaetze:"LS Exchange",wp:["Aktien","ETFs","Anleihen","Derivate","Krypto"],
+  order_typ:"Limit, Stop, Trailing-Stop",kapest:true,kredit:false,unterdepot:false,
+  ios:4.7,android:4.5,ident:"Video",bank:"Trade Republic Bank",sicherung:"gesetzl. + Solaris",
+  bonus:"",tags:["Sparplan","Einsteiger"],usp:"Sehr schlanke App, alles auf einen Handelsplatz reduziert.",
+  flags:["sparplan","aktien","einsteiger","zinsen","krypto"]},
+
+ {id:"tp",name:"Traders Place",prov:"Traders Place GmbH & Co. KGaA",col:"#0B7285",mono:"TP",score:4.3,lab:"Sehr gut",partner:false,
+  depot:"0 €",order:"0 €",orderNum:0,orderNote:"ab 500 € Ordervolumen, sonst 1 €",xetra:"4,90 €",
+  etfFree:900,etfTotal:1900,aktienSp:1200,spKosten:"0 €",rate:"ab 1 €",zins:2.4,
+  plaetze:"gettex, LS Exchange, Xetra, Tradegate",wp:["Aktien","ETFs","Fonds","Anleihen","Derivate"],
+  order_typ:"Limit, Stop, Trailing-Stop, OCO",kapest:true,kredit:false,unterdepot:true,
+  ios:4.5,android:4.2,ident:"Video / eID",bank:"Baader Bank AG",sicherung:"gesetzl. + EdB",
+  bonus:"",tags:["Trading"],usp:"Viele Handelsplätze bei Neobroker-Preisen.",
+  flags:["sparplan","aktien","vieltrader","zinsen"]},
+
+ {id:"fnz",name:"finanzen.net zero",prov:"finanzen.net zero GmbH",col:"#C8102E",mono:"fz",score:4.1,lab:"Gut",partner:false,
+  depot:"0 €",order:"0 €",orderNum:0,orderNote:"ab 500 € Ordervolumen, sonst 1 €",xetra:"nicht möglich",
+  etfFree:1300,etfTotal:1300,aktienSp:900,spKosten:"0 €",rate:"ab 1 €",zins:1.75,
+  plaetze:"gettex",wp:["Aktien","ETFs","Fonds","Derivate","Krypto"],
+  order_typ:"Limit, Stop",kapest:true,kredit:false,unterdepot:false,
+  ios:4.5,android:4.0,ident:"Video",bank:"Baader Bank AG",sicherung:"gesetzl. + EdB",
+  bonus:"",tags:["Einsteiger"],usp:"Kostenloser Handel ab 500 €, eng verzahnt mit dem Finanzportal.",
+  flags:["sparplan","aktien","einsteiger","krypto"]},
+
+ {id:"cmd",name:"comdirect",prov:"Commerzbank AG",col:"#FFD500",fg:"#111",mono:"cd",score:4.2,lab:"Sehr gut",partner:true,
+  depot:"0 €",order:"3,90 €",orderNum:3.9,orderNote:"Aktionspreis 12 Monate, danach 4,90 € + 0,25 %",xetra:"ab 4,90 €",
+  etfFree:200,etfTotal:2100,aktienSp:1000,spKosten:"1,5 %",rate:"ab 25 €",zins:1.0,
+  plaetze:"Xetra, alle dt. Börsen, Tradegate, LS, Auslandsbörsen",
+  wp:["Aktien","ETFs","Fonds","Anleihen","Derivate","Zertifikate"],
+  order_typ:"Limit, Stop, Trailing-Stop, OCO, Next-Order",kapest:true,kredit:true,unterdepot:true,
+  ios:4.5,android:4.3,ident:"Video / PostIdent",bank:"Commerzbank AG",sicherung:"gesetzl. + BdB",
+  bonus:"",tags:["Vollbank","Service"],usp:"Volles Bankpaket mit Girokonto, Beratung und Auslandsbörsen.",
+  flags:["aktien","einsteiger","service"]},
+
+ {id:"ing",name:"ING",prov:"ING-DiBa AG",col:"#FF6200",mono:"ING",score:4.2,lab:"Sehr gut",partner:true,
+  depot:"0 €",order:"4,90 €",orderNum:4.9,orderNote:"+ 0,25 % vom Kurswert, max. 69,90 €",xetra:"ab 4,90 €",
+  etfFree:900,etfTotal:2100,aktienSp:600,spKosten:"1,75 %",rate:"ab 1 €",zins:1.25,
+  plaetze:"Xetra, Tradegate, alle dt. Börsen, Auslandsbörsen",
+  wp:["Aktien","ETFs","Fonds","Anleihen","Derivate"],
+  order_typ:"Limit, Stop, Trailing-Stop, OCO",kapest:true,kredit:true,unterdepot:false,
+  ios:4.6,android:4.4,ident:"Video / PostIdent",bank:"ING-DiBa AG",sicherung:"gesetzl. + BdB",
+  bonus:"",tags:["Vollbank","Sparplan"],usp:"Große Auswahl kostenloser Sparpläne bei einer Vollbank.",
+  flags:["sparplan","aktien","einsteiger","service"]},
+
+ {id:"cob",name:"Consorsbank",prov:"BNP Paribas S.A.",col:"#009EE2",mono:"CB",score:4.0,lab:"Gut",partner:false,
+  depot:"0 €",order:"4,95 €",orderNum:4.95,orderNote:"+ 0,25 % vom Kurswert, max. 69 €",xetra:"ab 4,95 €",
+  etfFree:400,etfTotal:1900,aktienSp:700,spKosten:"1,5 %",rate:"ab 10 €",zins:1.0,
+  plaetze:"Xetra, Tradegate, alle dt. Börsen, Auslandsbörsen",
+  wp:["Aktien","ETFs","Fonds","Anleihen","Derivate"],
+  order_typ:"Limit, Stop, Trailing-Stop, OCO",kapest:true,kredit:true,unterdepot:true,
+  ios:4.4,android:4.1,ident:"Video / PostIdent",bank:"BNP Paribas",sicherung:"gesetzl. + BdB",
+  bonus:"",tags:["Vollbank"],usp:"Klassisches Direktbank-Depot mit Wertpapierkredit.",
+  flags:["sparplan","aktien","service"]},
+
+ {id:"flx",name:"flatex",prov:"flatexDEGIRO Bank AG",col:"#3AAA35",mono:"fx",score:3.9,lab:"Gut",partner:false,
+  depot:"0 €",order:"5,90 €",orderNum:5.9,orderNote:"zzgl. Handelsplatzentgelt",xetra:"5,90 € + Entgelt",
+  etfFree:600,etfTotal:1500,aktienSp:400,spKosten:"0 €",rate:"ab 25 €",zins:1.5,
+  plaetze:"Xetra, Tradegate, gettex, Auslandsbörsen, Futures",
+  wp:["Aktien","ETFs","Fonds","Anleihen","Derivate","Futures"],
+  order_typ:"Limit, Stop, Trailing-Stop, OCO",kapest:true,kredit:true,unterdepot:false,
+  ios:3.9,android:3.6,ident:"Video / PostIdent",bank:"flatexDEGIRO Bank AG",sicherung:"gesetzl. + EdB",
+  bonus:"",tags:["Trading"],usp:"Festpreismodell auch bei großen Ordervolumina.",
+  flags:["aktien","vieltrader"]},
+
+ {id:"jt",name:"justTRADE",prov:"Sutor Bank GmbH",col:"#2D3E50",mono:"jT",score:3.8,lab:"Gut",partner:false,
+  depot:"0 €",order:"0 €",orderNum:0,orderNote:"ab 500 € Ordervolumen",xetra:"nicht möglich",
+  etfFree:300,etfTotal:300,aktienSp:150,spKosten:"0 €",rate:"ab 25 €",zins:0,
+  plaetze:"LS Exchange, Quotrix, Tradegate",wp:["Aktien","ETFs","Derivate","Krypto"],
+  order_typ:"Limit, Stop",kapest:true,kredit:false,unterdepot:false,
+  ios:4.0,android:3.8,ident:"Video",bank:"Sutor Bank",sicherung:"gesetzl. + EdB",
+  bonus:"",tags:["Krypto"],usp:"Aktien und Krypto in einem Depot ohne Ordergebühr.",
+  flags:["aktien","krypto","vieltrader"]},
+
+ {id:"dkb",name:"DKB",prov:"Deutsche Kreditbank AG",col:"#0C4C8A",mono:"DKB",score:3.7,lab:"Gut",partner:false,
+  depot:"0 €",order:"10 €",orderNum:10,orderNote:"Festpreis je Order, unabhängig vom Volumen",xetra:"10 €",
+  etfFree:200,etfTotal:1100,aktienSp:300,spKosten:"1,5 €",rate:"ab 50 €",zins:0.5,
+  plaetze:"Xetra, alle dt. Börsen, Tradegate",wp:["Aktien","ETFs","Fonds","Anleihen"],
+  order_typ:"Limit, Stop",kapest:true,kredit:false,unterdepot:false,
+  ios:4.5,android:4.2,ident:"Video / eID",bank:"DKB AG",sicherung:"gesetzl. + BdB",
+  bonus:"",tags:["Vollbank"],usp:"Depot direkt am DKB-Girokonto, transparenter Festpreis.",
+  flags:["aktien","einsteiger","service"]},
+
+ {id:"xtb",name:"XTB",prov:"XTB S.A.",col:"#D42A2A",mono:"XTB",score:3.7,lab:"Gut",partner:false,
+  depot:"0 €",order:"0 €",orderNum:0,orderNote:"bis 100.000 € Monatsumsatz, danach 0,2 %",xetra:"nicht möglich",
+  etfFree:0,etfTotal:400,aktienSp:0,spKosten:"–",rate:"–",zins:2.0,
+  plaetze:"Auslandsbörsen (US, EU), CFDs",wp:["Aktien","ETFs","CFDs"],
+  order_typ:"Limit, Stop, Trailing-Stop",kapest:false,kredit:false,unterdepot:false,
+  ios:4.4,android:4.3,ident:"Video",bank:"XTB S.A. (PL)",sicherung:"poln. Einlagensicherung",
+  bonus:"",tags:["Trading","Ausland"],usp:"Provisionsfreier Zugang zu US-Aktien, aber ohne deutsche Steuerabführung.",
+  flags:["aktien","vieltrader","zinsen"]},
+
+ {id:"sbr",name:"S Broker",prov:"Sparkassen-Finanzgruppe",col:"#E2001A",mono:"SB",score:3.5,lab:"Gut",partner:false,
+  depot:"0 €",order:"4,99 €",orderNum:4.99,orderNote:"+ 0,25 %, max. 54,99 €; Depot ab 1 Order/Quartal kostenfrei",xetra:"ab 4,99 €",
+  etfFree:300,etfTotal:1400,aktienSp:200,spKosten:"2,5 %",rate:"ab 25 €",zins:0.75,
+  plaetze:"Xetra, alle dt. Börsen, Tradegate, Auslandsbörsen",
+  wp:["Aktien","ETFs","Fonds","Anleihen","Derivate"],
+  order_typ:"Limit, Stop, Trailing-Stop, OCO",kapest:true,kredit:true,unterdepot:true,
+  ios:4.1,android:3.9,ident:"Video / Filiale",bank:"Landesbank Baden-Württemberg",sicherung:"Sicherungssystem der Sparkassen",
+  bonus:"",tags:["Vollbank","Service"],usp:"Anbindung an die Sparkasse inklusive Beratung vor Ort.",
+  flags:["aktien","service"]},
+
+ {id:"1822",name:"1822direkt",prov:"Frankfurter Sparkasse",col:"#005CA9",mono:"18",score:3.3,lab:"Befriedigend",partner:false,
+  depot:"0 €",order:"4,90 €",orderNum:4.9,orderNote:"+ 0,25 %, max. 49,90 €",xetra:"ab 4,90 €",
+  etfFree:100,etfTotal:900,aktienSp:150,spKosten:"1,5 %",rate:"ab 25 €",zins:0.5,
+  plaetze:"Xetra, alle dt. Börsen, Tradegate",wp:["Aktien","ETFs","Fonds","Anleihen"],
+  order_typ:"Limit, Stop",kapest:true,kredit:false,unterdepot:false,
+  ios:3.8,android:3.5,ident:"Video / PostIdent",bank:"Frankfurter Sparkasse",sicherung:"Sicherungssystem der Sparkassen",
+  bonus:"",tags:["Vollbank"],usp:"Solides Sparkassen-Depot mit Neukundenaktionen.",
+  flags:["aktien","service"]}
+];
+
+const FILTERS=[
+ {k:"all",l:"Alle Anbieter"},
+ {k:"sparplan",l:"ETF-Sparplan"},
+ {k:"aktien",l:"Aktienhandel"},
+ {k:"einsteiger",l:"Für Einsteiger"},
+ {k:"vieltrader",l:"Für Vieltrader"},
+ {k:"zinsen",l:"Zinsen aufs Guthaben"},
+ {k:"krypto",l:"Krypto"},
+ {k:"service",l:"Filiale & Beratung"}
+];
+
+let state={filter:"all",sort:"rank",open:{},cmp:["sbp","scal","trep","cmd"],view:"list"};
+
+const eur=n=>n.toString().replace(".",",");
+const num=n=>n.toLocaleString("de-DE");
+const zinsTxt=z=>z>0?eur(z.toFixed(2))+" %":"–";
+const flag=b=>b?'<span class="ok">✓</span>':'<span class="nok">✕</span>';
+
+function markup(b,cls){
+  return '<div class="mark '+(cls||'')+'" style="background:'+b.col+';color:'+(b.fg||'#fff')+'">'+b.mono+'</div>';
+}
+function bars(score){
+  let h='';
+  for(let i=1;i<=5;i++){
+    const d=score-i;
+    h+='<i class="'+(d>=0?'on':(d>=-0.5?'half':''))+'"></i>';
+  }
+  return '<div class="bars" aria-hidden="true">'+h+'</div>';
+}
+function scoreBlock(b){
+  return '<div class="score">'+bars(b.score)+
+    '<span class="score-num">'+eur(b.score.toFixed(1))+'</span>'+
+    '<span class="score-lab">'+b.lab+'</span></div>';
+}
+
+function filtered(){
+  let arr=BROKER.filter(b=>state.filter==="all"||b.flags.includes(state.filter));
+  const s=state.sort;
+  if(s==="rank") arr=arr.slice();
+  if(s==="score") arr.sort((a,b)=>b.score-a.score);
+  if(s==="order") arr.sort((a,b)=>a.orderNum-b.orderNum||b.score-a.score);
+  if(s==="etf") arr.sort((a,b)=>b.etfFree-a.etfFree);
+  if(s==="zins") arr.sort((a,b)=>b.zins-a.zins);
+  return arr;
+}
+
+function renderChips(){
+  document.getElementById("chips").innerHTML=FILTERS.map(f=>
+    '<button class="chip" aria-pressed="'+(state.filter===f.k)+'" onclick="setFilter(\''+f.k+'\')">'+f.l+'</button>').join("");
+}
+function setFilter(k){state.filter=k;render()}
+function setView(v){
+  state.view=v;
+  document.getElementById("listview").style.display=v==="list"?"":"none";
+  document.getElementById("matrixview").style.display=v==="matrix"?"":"none";
+  document.getElementById("v-list").setAttribute("aria-selected",v==="list");
+  document.getElementById("v-matrix").setAttribute("aria-selected",v==="matrix");
+  if(v==="matrix"){renderMatrix();document.getElementById("ergebnisse").scrollIntoView({behavior:"smooth",block:"start"})}
+}
+
+function renderPodium(arr){
+  document.getElementById("podium").innerHTML=arr.slice(0,3).map((b,i)=>{
+    const ribbon = i===0 ? '<span class="ribbon">Testsieger · Platz 1</span>' : '';
+    return '<article class="panel pcard'+(i===0?' first':'')+'">'+ribbon+
+      '<div class="pcard-head">'+markup(b)+
+        '<div><div class="pname">'+b.name+(b.partner?'<span class="anz">Anzeige</span>':'')+'</div>'+
+        '<div class="pprov">'+b.prov+'</div></div>'+
+        '<div class="rank">'+(i+1)+'</div></div>'+
+      scoreBlock(b)+
+      '<p style="margin:0;font-size:14px;color:var(--ink-2)">'+b.usp+'</p>'+
+      '<dl class="kv">'+
+        '<dt>Order 500 €</dt><dd>'+b.order+'</dd>'+
+        '<dt>Depotgebühr</dt><dd>'+b.depot+'</dd>'+
+        '<dt>ETF-Sparpläne kostenlos</dt><dd>'+(b.etfFree?num(b.etfFree):'–')+'</dd>'+
+        '<dt>Zinsen p. a.</dt><dd>'+zinsTxt(b.zins)+'</dd>'+
+      '</dl>'+
+      '<div class="tags">'+(b.bonus?'<span class="tag bonus">'+b.bonus+'</span>':'')+
+        b.tags.map(t=>'<span class="tag">'+t+'</span>').join("")+'</div>'+
+      '<div style="margin-top:auto;display:flex;flex-direction:column;gap:6px">'+
+        '<a class="cta" href="#">Zum Angebot*</a>'+
+        '<p class="mini">Depoteröffnung in ca. 10 Minuten · Anbieter-Website</p></div>'+
+    '</article>';
+  }).join("");
+}
+
+function renderList(arr){
+  document.getElementById("list").innerHTML=arr.map((b,i)=>{
+    const isOpen=state.open[b.id];
+    return '<article class="item'+(i===0?' top':'')+(isOpen?' open':'')+'">'+
+      '<div class="row">'+
+        '<div class="rcell-rank"><div class="rnum">'+(i+1)+'</div></div>'+
+        '<div class="rcell-name">'+markup(b)+
+          '<div style="min-width:0"><div class="rname">'+b.name+(b.partner?'<span class="anz">Anzeige</span>':'')+'</div>'+
+          '<div class="rsub">'+b.prov+'</div>'+scoreBlock(b)+'</div></div>'+
+        '<div class="metrics">'+
+          '<div class="metric"><b>'+b.order+'</b><small>'+b.orderNote+'</small></div>'+
+          '<div class="metric"><b>'+b.depot+'</b><small>Depotgebühr, keine Mindestumsätze</small></div>'+
+          '<div class="metric"><b>'+(b.etfFree?num(b.etfFree):'–')+'</b><small>ETF-Sparpläne kostenlos von '+num(b.etfTotal)+'</small></div>'+
+          '<div class="metric"><b>'+zinsTxt(b.zins)+'</b><small>'+(b.zins?'Zinsen auf Verrechnungskonto':'keine Verzinsung')+'</small></div>'+
+        '</div>'+
+        '<div class="rcell-cta">'+
+          '<a class="cta sm" href="#">Zum Angebot*</a>'+
+          '<div class="linkline">'+
+            '<button class="detailbtn" onclick="toggle(\''+b.id+'\')">'+(isOpen?'Details schließen':'Alle Details')+'</button>'+
+            '<label class="cmp"><input type="checkbox" '+(state.cmp.includes(b.id)?'checked':'')+' onchange="toggleCmp(\''+b.id+'\',this)">Vergleich</label>'+
+          '</div></div>'+
+      '</div>'+
+      '<div class="detail">'+detail(b)+'</div>'+
+    '</article>';
+  }).join("");
+}
+
+function detail(b){
+  const g=(t,rows)=>'<div class="dgroup"><h4>'+t+'</h4><div class="dlist">'+
+    rows.map(r=>'<div class="dline'+(String(r[1]).length>32?' stack':'')+'"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join("")+'</div></div>';
+  return '<div class="detail-grid">'+
+    g("Kosten",[["Depotgebühr p. a.",b.depot],["Order 500 € (Inland)",b.order],["Xetra-Order",b.xetra],["Sparplan-Ausführung",b.spKosten],["Mindestsparrate",b.rate]])+
+    g("Sparplan-Angebot",[["ETF-Sparpläne gesamt",num(b.etfTotal)],["davon kostenlos",b.etfFree?num(b.etfFree):"–"],["Aktien-Sparpläne",b.aktienSp?num(b.aktienSp):"–"],["Intervalle","wöchentl. / monatl. / quartalsw."]])+
+    g("Handel",[["Handelsplätze",b.plaetze],["Wertpapiere",b.wp.join(", ")],["Ordertypen",b.order_typ],["Wertpapierkredit",flag(b.kredit)],["Unterdepot",flag(b.unterdepot)]])+
+    g("Service & Sicherheit",[["KapESt-Abführung",flag(b.kapest)],["Depotführende Bank",b.bank],["Einlagensicherung",b.sicherung],["Ident-Verfahren",b.ident],["App iOS / Android",eur(b.ios.toFixed(1))+" / "+eur(b.android.toFixed(1))]])+
+  '</div>';
+}
+
+function toggle(id){state.open[id]=!state.open[id];render()}
+function toggleCmp(id,el){
+  if(el.checked){
+    if(state.cmp.length>=4){el.checked=false;alert("Maximal 4 Anbieter im Detailvergleich. Bitte zuerst einen entfernen.");return}
+    state.cmp.push(id);
+  } else state.cmp=state.cmp.filter(x=>x!==id);
+  renderCmpBar();if(state.view==="matrix")renderMatrix();
+}
+function removeCmp(id){state.cmp=state.cmp.filter(x=>x!==id);renderCmpBar();render();if(state.view==="matrix")renderMatrix()}
+
+function renderCmpBar(){
+  const bar=document.getElementById("cmpbar");
+  bar.classList.toggle("show",state.cmp.length>0);
+  document.getElementById("cmpsel").innerHTML=state.cmp.map(id=>{
+    const b=BROKER.find(x=>x.id===id);
+    return '<span class="selchip">'+markup(b,"xs")+b.name+
+      '<button aria-label="'+b.name+' entfernen" onclick="removeCmp(\''+id+'\')">×</button></span>';
+  }).join("");
+  const c=document.getElementById("cmpcount");if(c)c.textContent=state.cmp.length;
+}
+
+const ROWS=[
+ ["Testnote",b=>'<b style="font-family:Archivo;font-size:15px">'+eur(b.score.toFixed(1))+'</b> '+b.lab],
+ ["Depotgebühr p. a.",b=>b.depot],
+ ["Kosten pro Order (500 €)",b=>b.order+'<br><span style="color:var(--ink-3);font-size:11.5px">'+b.orderNote+'</span>'],
+ ["Xetra-Order",b=>b.xetra],
+ ["Kosten ETF-Sparplan",b=>b.spKosten],
+ ["ETF-Sparpläne (kostenlos / gesamt)",b=>(b.etfFree?num(b.etfFree):"–")+" / "+num(b.etfTotal)],
+ ["Aktien-Sparpläne",b=>b.aktienSp?num(b.aktienSp):"–"],
+ ["Mindestsparrate",b=>b.rate],
+ ["Zinsen auf Guthaben",b=>zinsTxt(b.zins)],
+ ["Handelsplätze",b=>b.plaetze],
+ ["Verfügbare Wertpapiere",b=>b.wp.join(", ")],
+ ["Ordertypen",b=>b.order_typ],
+ ["KapESt-Abführung",b=>flag(b.kapest)],
+ ["Wertpapierkredit",b=>flag(b.kredit)],
+ ["Unterdepot möglich",b=>flag(b.unterdepot)],
+ ["App-Bewertung iOS / Android",b=>eur(b.ios.toFixed(1))+" / "+eur(b.android.toFixed(1))],
+ ["Ident-Verfahren",b=>b.ident],
+ ["Depotführende Bank",b=>b.bank],
+ ["Einlagensicherung",b=>b.sicherung],
+ ["Besonderheit",b=>b.usp]
+];
+
+function renderMatrix(){
+  const sel=state.cmp.map(id=>BROKER.find(b=>b.id===id));
+  if(!sel.length){document.getElementById("matrix").innerHTML="";return}
+  const head='<thead><tr><th>Kriterium</th>'+sel.map(b=>
+    '<th'+(b.id==="sbp"?' class="goldcol"':'')+'><div class="mh"><div class="mh-top">'+markup(b,"xs")+
+    '<span class="mh-name">'+b.name+'</span>'+(b.id==="sbp"?'<span class="tag bonus">Platz 1</span>':'')+'</div>'+
+    '<a class="cta sm" href="#">Zum Angebot*</a></div></th>').join("")+'</tr></thead>';
+  const body='<tbody>'+ROWS.map(r=>
+    '<tr><th scope="row">'+r[0]+'</th>'+sel.map(b=>
+      '<td'+(b.id==="sbp"?' class="goldcol"':'')+'>'+r[1](b)+'</td>').join("")+'</tr>').join("")+'</tbody>';
+  document.getElementById("matrix").innerHTML=head+body;
+}
+
+function render(){
+  const arr=filtered();
+  renderChips();
+  document.getElementById("resultline").innerHTML='<b>'+arr.length+' Depots</b> gefunden · sortiert nach '+
+    document.getElementById("sort").selectedOptions[0].text+' · Konditionen vom 18.08.2026';
+  renderPodium(arr);
+  renderList(arr);
+  renderCmpBar();
+  document.querySelectorAll(".listhead span[data-sort]").forEach(s=>
+    s.classList.toggle("sorted",s.dataset.sort===state.sort));
+}
+
+document.getElementById("sort").addEventListener("change",e=>{state.sort=e.target.value;render()});
+document.querySelectorAll(".listhead span[data-sort]").forEach(s=>
+  s.addEventListener("click",()=>{
+    document.getElementById("sort").value=s.dataset.sort;
+    state.sort=s.dataset.sort;render();
+  }));
+render();
+renderMatrix();
+</script>

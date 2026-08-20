@@ -1,0 +1,40 @@
+# Depotvergleich BörsenNews – Layout-Entwurf
+
+`depotvergleich-entwurf.html` ist ein eigenständiger, klickbarer Entwurf (eine Datei, keine
+Abhängigkeiten) für einen Depotvergleich auf boersennews.de – als Weiterentwicklung von
+`/finanzen/broker/` und als Antwort auf Wettbewerber wie finanzfluss.de/vergleich/depot.
+
+Datei im Browser öffnen genügt, es wird kein Build benötigt.
+
+## Aufbau der Seite
+
+1. **Header + Breadcrumb** – Einordnung unter „Broker & Depots“, Kursticker aus dem Portalkontext.
+2. **Hero mit Mini-Konfigurator** – Anlageziel, Ordergröße, Orderfrequenz und Sparrate. Vorgesehen
+   als Eingang in eine profilabhängige Kostengewichtung (Kostenrechner statt reiner Preisliste).
+3. **Sticky Filterleiste** – Anlegertyp-Chips, Sortierung, Umschalter „Übersicht ⇄ Detailvergleich“.
+4. **Top-3-Karten** – Platz 1 Smartbroker+ mit Gold-Rahmen, Ribbon „Testsieger · Platz 1“,
+   Bonus-Badge und hervorgehobenem CTA.
+5. **Ergebnisliste** – eine Zeile je Anbieter mit Testnote, vier Kernkennzahlen und ausklappbarem
+   Detailblock (Kosten / Sparplan-Angebot / Handel / Service & Sicherheit).
+6. **Detailvergleich (Matrix)** – bis zu 4 Anbieter nebeneinander über 20 Kriterienzeilen,
+   Kriterienspalte sticky, Smartbroker+ farblich hervorgehoben. Das ist das finanzfluss-Prinzip,
+   aber auf eine bewusste Auswahl begrenzt statt 56 Spalten quer zu scrollen.
+7. **Methodik** – Gewichtung der vier Bewertungsdimensionen (35 / 25 / 20 / 20).
+8. **FAQ + Werbehinweis** – SEO-Text und rechtlich nötige Affiliate-Kennzeichnung.
+
+## Bewusste Entscheidungen
+
+- **Smartbroker+ auf Platz 1** in der Standardsortierung „Empfehlung der Redaktion“; bei allen
+  anderen Sortierungen entscheidet das jeweilige Kriterium (Transparenz gegenüber Nutzer:innen
+  und wettbewerbsrechtlich sauber).
+- **Partnerangebote sind mit „Anzeige“ markiert**, CTAs mit `*`, dazu ein Werbehinweis-Block.
+- **Zwei Ansichten statt einer Riesentabelle**: Übersicht für die Vorauswahl, Matrix für den
+  Direktvergleich. Auf Mobilgeräten bleibt die Liste vollständig nutzbar.
+- **Light- und Dark-Mode** über CSS-Custom-Properties.
+
+## Offene Punkte vor Umsetzung
+
+- Alle Konditionen sind **Platzhalter** und müssen aus der Redaktions-/Partnerdatenbank kommen
+  (inkl. Stichtag, Quelle, Prüfdatum je Feld).
+- Anbieter-Logos sind durch Monogramme ersetzt – Lizenzklärung nötig.
+- Anbindung Tracking/Affiliate-IDs, Konfigurator-Logik (Kostenberechnung je Profil), CMS-Schema.
