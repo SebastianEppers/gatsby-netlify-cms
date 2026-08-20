@@ -61,9 +61,44 @@ Der Entwurf übernimmt die Portal-Optik von boersennews.de statt eines eigenen L
 - **Light- und Dark-Mode** über CSS-Custom-Properties (Dark-Variante als Vorschlag, falls das
   Portal sie noch nicht führt).
 
+## Anbieter-Logos
+
+Ein Download der Original-Logos war aus dieser Entwicklungsumgebung **nicht möglich**: Der
+Egress-Proxy blockt sämtliche Bildquellen (Wikimedia Commons, Anbieter-Websites, Logo-CDNs);
+erreichbar sind nur `raw.githubusercontent.com` und die npm-Registry, und die dort verfügbaren
+Icon-Sets (u. a. `simple-icons`, `@icongo/bl`) enthalten von diesen Anbietern nur N26 und
+Sparkasse. Deshalb steht in jeder Anbieter-Kachel derzeit eine **Wortmarke in der jeweiligen
+Markenfarbe** – kein Original-Artwork.
+
+**Einsetzen der echten Logos:** je Anbieter im Datensatz das Feld `logo` füllen, z. B.
+
+```js
+{id:"trep", name:"Trade Republic", …, logo:"/assets/broker/trade-republic.svg"}
+```
+
+Ist `logo` gesetzt, rendert `brandmark()` die Bilddatei statt der Wortmarke (`<img>` mit
+`alt="Logo <Anbieter>"`, max. 24 px Höhe auf weißer Kachel). Für die reine Artifact-Vorschau
+funktioniert auch ein `data:`-URI, weil die Artifact-CSP keine externen Hosts lädt.
+
+**Offizielle Quellen für die Freigabe (Presse-/Brand-Bereiche):**
+
+| Anbieter | Quelle |
+|---|---|
+| Smartbroker+ | [smartbroker-holding.de – Downloads](https://smartbroker-holding.de/websites/smartbroker-holding/English/4400/downloads.html) |
+| Scalable Capital | [Newsroom mit Logo-ZIP](https://de.scalable.capital/en/newsroom) |
+| comdirect | [Pressefotos & Downloads](https://www.comdirect.de/cms/ueberuns/de/presse/presse-download.html) |
+| ING | [ing.de – Presse/Bilder](https://www.ing.de/ueber-uns/presse/bilder/) |
+| übrige Anbieter | jeweils „Presse“ / „Newsroom“ / „Media Kit“ auf der Anbieter-Website |
+
+Bitte die Nutzungsbedingungen je Anbieter prüfen: Die Logos sind Marken der jeweiligen
+Unternehmen. Die Verwendung in einem redaktionellen Vergleich ist als nennende Verwendung
+üblich, viele Presse-Bereiche schränken sie aber auf unveränderte Wiedergabe und redaktionelle
+Zwecke ein – bei Partner-/Affiliate-Einbindung liefern die Anbieter das Material in der Regel
+direkt über das Partnerprogramm mit.
+
 ## Offene Punkte vor Umsetzung
 
 - Alle Konditionen sind **Platzhalter** und müssen aus der Redaktions-/Partnerdatenbank kommen
   (inkl. Stichtag, Quelle, Prüfdatum je Feld).
-- Anbieter-Logos sind durch Monogramme ersetzt – Lizenzklärung nötig.
+- Anbieter-Logos: Wortmarken-Platzhalter, Originaldateien und Lizenzklärung siehe Abschnitt oben.
 - Anbindung Tracking/Affiliate-IDs, Konfigurator-Logik (Kostenberechnung je Profil), CMS-Schema.
