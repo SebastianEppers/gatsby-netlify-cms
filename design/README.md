@@ -6,6 +6,11 @@ Abhängigkeiten) für einen Depotvergleich auf boersennews.de – als Weiterentw
 
 Datei im Browser öffnen genügt, es wird kein Build benötigt.
 
+`plan-depotvergleich-embed.html` enthält den **Umsetzungsplan**, um genau dieses Modul – ohne
+Header, Navigation und Footer – im bestehenden BörsenNews-CMS zu veröffentlichen: Integrations-
+varianten, Datenmodell für Kriterien, Redaktionspflege inkl. Logos und Affiliate-Links,
+Phasenplan mit Aufwänden und die offenen Entscheidungen.
+
 ## Aufbau der Seite
 
 1. **Header + Breadcrumb** – Einordnung unter „Broker & Depots“, Kursticker aus dem Portalkontext.

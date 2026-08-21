@@ -1,0 +1,499 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depotvergleich als Embed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+
+<style>
+:root{
+  --ink:#222222; --ink-2:#4A4F47; --ink-3:#767D73;
+  --page:#EDEFEC; --card:#FFFFFF; --card-2:#F5F7F4;
+  --line:#D8DDD6; --line-strong:#BCC4B9;
+  --brand:#2E7D32; --brand-dark:#1F5A24; --brand-soft:#E9F3E9; --on-brand:#FFFFFF;
+  --link:#0B5DA5; --accent:#E38A00; --accent-bg:#FDF1E0; --accent-line:#F0B662;
+  --bar:#1C1C1C; --yes:#00893C; --no:#D0021B;
+  --shadow:0 1px 2px rgba(28,28,28,.07);
+  --r:4px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#E7ECE3; --ink-2:#B4BEAD; --ink-3:#8B968A;
+    --page:#12150F; --card:#1A1F17; --card-2:#222820;
+    --line:#333B2F; --line-strong:#485242;
+    --brand:#7CC47F; --brand-dark:#0F1A10; --brand-soft:#1D2A1C; --on-brand:#12150F;
+    --link:#7FB6EA; --accent:#F2A93B; --accent-bg:#2E2412; --accent-line:#6B4E1E;
+    --bar:#0C0F0A; --yes:#4CC97C; --no:#F0655C;
+    --shadow:0 1px 2px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#E7ECE3; --ink-2:#B4BEAD; --ink-3:#8B968A;
+  --page:#12150F; --card:#1A1F17; --card-2:#222820;
+  --line:#333B2F; --line-strong:#485242;
+  --brand:#7CC47F; --brand-dark:#0F1A10; --brand-soft:#1D2A1C; --on-brand:#12150F;
+  --link:#7FB6EA; --accent:#F2A93B; --accent-bg:#2E2412; --accent-line:#6B4E1E;
+  --bar:#0C0F0A; --yes:#4CC97C; --no:#F0655C;
+  --shadow:0 1px 2px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font-family:"Open Sans",Arial,Helvetica,sans-serif;font-size:15.5px;line-height:1.62}
+h1,h2,h3,h4{font-family:"Open Sans",Arial,sans-serif;font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.01em}
+a{color:var(--link)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;
+  background:var(--card-2);border:1px solid var(--line);border-radius:2px;padding:1px 5px}
+pre{background:var(--card-2);border:1px solid var(--line);border-radius:var(--r);
+  padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.55;margin:0}
+pre code{background:none;border:0;padding:0;font-size:13px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+.prose{max-width:74ch}
+.eyebrow{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+
+header.top{background:var(--brand);color:#fff;padding:26px 0 30px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header.top{background:var(--brand-dark);border-bottom:1px solid var(--line)}}
+:root[data-theme="dark"] header.top{background:var(--brand-dark);border-bottom:1px solid var(--line)}
+header.top .eyebrow{color:rgba(255,255,255,.78)}
+header.top h1{font-size:clamp(26px,3.6vw,38px);line-height:1.12;margin:8px 0 10px;color:#fff}
+header.top p{margin:0;max-width:68ch;color:rgba(255,255,255,.92);font-size:16.5px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.fact{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.26);border-radius:var(--r);padding:8px 12px;font-size:13.5px;color:#fff}
+.fact b{display:block;font-size:17px;font-weight:700;line-height:1.2}
+
+main{padding:34px 0 70px}
+section{margin:0 0 40px}
+h2{font-size:22px;padding-bottom:8px;border-bottom:2px solid var(--brand);margin-bottom:14px;
+  display:flex;align-items:baseline;gap:10px}
+h2 .n{font-size:13px;font-weight:700;color:var(--brand);letter-spacing:.04em}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:20px}
+li{margin-bottom:5px}
+li::marker{color:var(--brand)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--card-2);border-bottom:2px solid var(--brand);font-size:12.5px;
+  letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pick{background:var(--accent-bg)}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  padding:2px 7px;border-radius:2px;background:var(--accent);color:#231803;white-space:nowrap}
+.badge.soft{background:var(--brand-soft);color:var(--brand)}
+.ok{color:var(--yes);font-weight:700}.nok{color:var(--no);font-weight:700}
+
+figure{margin:18px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:18px 18px 12px;overflow-x:auto}
+figure svg{max-width:100%;height:auto;display:block;color:var(--ink-2)}
+figcaption{font-size:13px;color:var(--ink-3);margin-top:10px;max-width:74ch}
+
+.phase{display:grid;grid-template-columns:76px 1fr 96px;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
+.phase:last-of-type{border-bottom:0}
+.phase .ph{font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.05em;text-transform:uppercase;padding-top:2px}
+.phase h4{font-size:15.5px;margin-bottom:3px}
+.phase p{margin:0;font-size:14px;color:var(--ink-2)}
+.phase .pt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.phase .pt small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-3)}
+@media(max-width:640px){.phase{grid-template-columns:1fr;gap:4px}.phase .pt{text-align:left}}
+
+.decide{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.decide .card{border-left:3px solid var(--accent)}
+.decide h4{font-size:14.5px;margin-bottom:4px}
+.decide p{font-size:13.5px;color:var(--ink-2);margin:0 0 8px}
+.rec{font-size:13px;background:var(--brand-soft);color:var(--brand);border-radius:2px;padding:5px 8px;display:block;font-weight:600}
+.note{background:var(--brand-soft);border-left:3px solid var(--brand);border-radius:0 3px 3px 0;padding:12px 15px;font-size:14px;color:var(--ink-2)}
+.note b{color:var(--brand);display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:3px}
+footer{border-top:1px solid var(--line);padding:20px 0 50px;font-size:13px;color:var(--ink-3)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">BörsenNews · Umsetzungsplan · August 2026</p>
+    <h1>Depotvergleich als Embed</h1>
+    <p>Der Vergleich wird ein eigenständiges Modul, das die Redaktion per Snippet in jede Seite des bestehenden CMS setzt – ohne Header, Navigation oder Footer. Daten, Logos und Affiliate-Links pflegt die Redaktion selbst, ohne Deploy.</p>
+    <div class="facts">
+      <div class="fact"><b>6 Phasen</b>bis zum Livegang</div>
+      <div class="fact"><b>ca. 16–19 PT</b>Entwicklung</div>
+      <div class="fact"><b>1 Snippet</b>für alle Platzierungen</div>
+      <div class="fact"><b>0 Deploys</b>für Datenpflege</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <h2><span class="n">01</span> Was veröffentlicht wird – und was nicht</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Teil der Auslieferung</h3>
+      <ul>
+        <li>Filterleiste, Sortierung, Ansichtsumschalter</li>
+        <li>Top-3-Empfehlungskarten</li>
+        <li>Anbieterliste mit ausklappbaren Details</li>
+        <li>Detailvergleich-Matrix (bis zu 4 Anbieter)</li>
+        <li>Methodik-, FAQ- und Werbehinweis-Block (optional pro Platzierung)</li>
+        <li>CSS des Moduls, auf einen eigenen Namensraum begrenzt</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Bleibt beim BörsenNews-CMS</h3>
+      <ul>
+        <li>Kursleiste, Markenbalken, Hauptnavigation, Footer</li>
+        <li>Seitentitel, Einleitungstext, SEO-Text um das Modul herum</li>
+        <li>Werbeplätze und Sidebar</li>
+        <li>Consent-Management und Analytics-Grundintegration</li>
+        <li>Globale Schriften und Grundfarben – das Modul erbt sie</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:14px" class="prose">Der bestehende Entwurf enthält Kopf- und Fußbereich nur zur Veranschaulichung. Für die Umsetzung wird alles zwischen Filterleiste und Werbehinweis herausgelöst; der Rest der Datei entfällt ersatzlos.</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span> Wie das Modul in die Seite kommt</h2>
+  <p class="prose">Für die Redaktion sieht jede Variante gleich aus: ein Snippet in den Seiteninhalt. Der Unterschied liegt darin, <b>wer die Tabelle rendert</b> – und damit, ob Google die Inhalte im Quelltext findet.</p>
+
+  <figure>
+    <svg viewBox="0 0 900 300" role="img" aria-label="Vergleich: Beim JS-Widget liefert das CMS einen leeren Container und der Browser rendert die Tabelle nach dem Laden der Daten. Beim Server-Fragment holt das CMS die Tabelle beim Seitenaufbau und liefert sie fertig im Quelltext aus.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <polygon points="0,1 10,5 0,9" fill="currentColor"/>
+        </marker>
+        <marker id="ar-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <polygon points="0,1 10,5 0,9" fill="#E38A00"/>
+        </marker>
+      </defs>
+
+      <text x="0" y="16" font-size="12" font-weight="700" fill="currentColor">Variante A · JS-Widget</text>
+      <rect x="0" y="30" width="150" height="52" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="75" y="52" font-size="12" text-anchor="middle" fill="currentColor">CMS-Seite</text>
+      <text x="75" y="68" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">leerer Container</text>
+      <line x1="150" y1="56" x2="238" y2="56" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="194" y="48" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".8">HTML</text>
+      <rect x="240" y="30" width="150" height="52" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="315" y="52" font-size="12" text-anchor="middle" fill="currentColor">Browser</text>
+      <text x="315" y="68" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">lädt widget.js</text>
+      <line x1="390" y1="56" x2="478" y2="56" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="434" y="48" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".8">fetch</text>
+      <rect x="480" y="30" width="150" height="52" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="555" y="52" font-size="12" text-anchor="middle" fill="currentColor">depots.json</text>
+      <text x="555" y="68" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">CDN</text>
+      <line x1="630" y1="56" x2="718" y2="56" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="674" y="48" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".8">rendert</text>
+      <rect x="720" y="30" width="160" height="52" rx="3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="800" y="52" font-size="12" text-anchor="middle" fill="currentColor">Tabelle sichtbar</text>
+      <text x="800" y="68" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">erst im Browser</text>
+
+      <line x1="0" y1="120" x2="880" y2="120" stroke="currentColor" stroke-width="1" opacity=".25"/>
+
+      <text x="0" y="152" font-size="12" font-weight="700" fill="#E38A00">Variante B · Server-Fragment <tspan font-weight="400" fill="currentColor" opacity=".8">(Empfehlung)</tspan></text>
+      <rect x="0" y="166" width="150" height="52" rx="3" fill="none" stroke="#E38A00" stroke-width="1.5"/>
+      <text x="75" y="188" font-size="12" text-anchor="middle" fill="currentColor">CMS-Seite</text>
+      <text x="75" y="204" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">baut Seite</text>
+      <line x1="150" y1="192" x2="238" y2="192" stroke="#E38A00" stroke-width="1.5" marker-end="url(#ar-a)"/>
+      <text x="194" y="184" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".8">holt</text>
+      <rect x="240" y="166" width="150" height="52" rx="3" fill="none" stroke="#E38A00" stroke-width="1.5"/>
+      <text x="315" y="188" font-size="12" text-anchor="middle" fill="currentColor">HTML-Fragment</text>
+      <text x="315" y="204" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">CDN, 5 Min Cache</text>
+      <line x1="390" y1="192" x2="478" y2="192" stroke="#E38A00" stroke-width="1.5" marker-end="url(#ar-a)"/>
+      <text x="434" y="184" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".8">im Quelltext</text>
+      <rect x="480" y="166" width="150" height="52" rx="3" fill="none" stroke="#E38A00" stroke-width="1.5"/>
+      <text x="555" y="188" font-size="12" text-anchor="middle" fill="currentColor">Browser</text>
+      <text x="555" y="204" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">Tabelle sofort da</text>
+      <line x1="630" y1="192" x2="718" y2="192" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="674" y="184" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".8">ergänzt</text>
+      <rect x="720" y="166" width="160" height="52" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="800" y="188" font-size="12" text-anchor="middle" fill="currentColor">widget.js</text>
+      <text x="800" y="204" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">Filter &amp; Sortierung</text>
+
+      <text x="0" y="256" font-size="11.5" fill="currentColor" opacity=".8">Gleiche Datenquelle, gleiches Markup – der Unterschied ist nur, an welcher Stelle es entsteht.</text>
+      <text x="0" y="276" font-size="11.5" fill="currentColor" opacity=".8">Ohne JavaScript bleibt A leer, B zeigt die vollständige Tabelle.</text>
+    </svg>
+    <figcaption>Variante B liefert die Tabelle im Quelltext aus und funktioniert auch ohne JavaScript; JavaScript ergänzt nur Filter, Sortierung und Matrix.</figcaption>
+  </figure>
+
+  <div class="tablewrap" style="margin-top:16px">
+    <table>
+      <thead><tr><th>Kriterium</th><th>A · JS-Widget</th><th class="pick">B · Server-Fragment <span class="badge">Empfehlung</span></th><th>C · iframe</th></tr></thead>
+      <tbody>
+        <tr><td>Aufwand CMS-seitig</td><td>keiner</td><td class="pick">ein Include/Proxy-Pfad</td><td>keiner</td></tr>
+        <tr><td>SEO (Inhalt im Quelltext)</td><td><span class="nok">✕</span> nur per Rendering</td><td class="pick"><span class="ok">✓</span> vollständig</td><td><span class="nok">✕</span> zählt als fremde Seite</td></tr>
+        <tr><td>Ohne JavaScript nutzbar</td><td><span class="nok">✕</span></td><td class="pick"><span class="ok">✓</span></td><td>teilweise</td></tr>
+        <tr><td>Layoutsprung beim Laden</td><td>ja</td><td class="pick">nein</td><td>ja (Höhe)</td></tr>
+        <tr><td>Styling erbt Portal-Fonts</td><td>ja</td><td class="pick">ja</td><td>nein</td></tr>
+        <tr><td>Aufwand Umsetzung</td><td class="num">−1 PT</td><td class="pick num">Basis</td><td class="num">−2 PT</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Einbettung für die Redaktion</h3>
+  <p class="prose">Ein Snippet, mehrere Platzierungen – über Attribute steuert die Redaktion, welcher Ausschnitt erscheint. So lässt sich derselbe Datenbestand als Top-3-Box in einem Ratgeberartikel und als vollständige Tabelle auf der Vergleichsseite ausspielen.</p>
+<pre><code>&lt;!-- Vollständiger Vergleich --&gt;
+&lt;div data-bn-depotvergleich data-view="voll"&gt;&lt;/div&gt;
+
+&lt;!-- Nur Top 3, vorgefiltert auf Sparplan-Depots --&gt;
+&lt;div data-bn-depotvergleich data-view="top3" data-filter="sparplan"&gt;&lt;/div&gt;
+
+&lt;!-- Zwei Anbieter direkt gegenüberstellen --&gt;
+&lt;div data-bn-depotvergleich data-view="matrix" data-anbieter="smartbroker-plus,trade-republic"&gt;&lt;/div&gt;</code></pre>
+  <p style="margin-top:12px" class="prose">Im CMS wird daraus idealerweise ein Baustein („Depotvergleich einfügen“) mit Auswahlfeldern statt Roh-HTML.</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span> Woher die Daten kommen</h2>
+  <p class="prose">Die Redaktion pflegt in einer Oberfläche, der Build erzeugt daraus die Auslieferungsdateien. Der Klick auf ein Angebot läuft nicht direkt zum Anbieter, sondern über einen eigenen Redirect – dadurch sind Affiliate-Links an einer Stelle austauschbar und zählbar.</p>
+
+  <figure>
+    <svg viewBox="0 0 900 330" role="img" aria-label="Ablauf: Die Redaktion pflegt Anbieter, Kriterien und Logos im CMS, der Build erzeugt Fragment, Widget und Daten-JSON auf dem CDN, die Portalseite bindet sie ein, und Klicks laufen über einen eigenen Redirect zum Anbieter, der zugleich ein Analytics-Event auslöst.">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <polygon points="0,1 10,5 0,9" fill="currentColor"/>
+        </marker>
+        <marker id="a2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <polygon points="0,1 10,5 0,9" fill="#E38A00"/>
+        </marker>
+      </defs>
+
+      <rect x="0" y="24" width="168" height="66" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="84" y="48" font-size="12.5" text-anchor="middle" font-weight="700" fill="currentColor">Redaktion</text>
+      <text x="84" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".78">Anbieter · Kriterien</text>
+      <text x="84" y="80" font-size="11" text-anchor="middle" fill="currentColor" opacity=".78">Logos · Affiliate-Links</text>
+
+      <line x1="168" y1="57" x2="248" y2="57" stroke="currentColor" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="208" y="49" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".8">pflegt</text>
+
+      <rect x="250" y="24" width="168" height="66" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="334" y="48" font-size="12.5" text-anchor="middle" font-weight="700" fill="currentColor">Inhalts-Repository</text>
+      <text x="334" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".78">JSON je Anbieter</text>
+      <text x="334" y="80" font-size="11" text-anchor="middle" fill="currentColor" opacity=".78">Logo-Dateien</text>
+
+      <line x1="418" y1="57" x2="498" y2="57" stroke="currentColor" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="458" y="49" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".8">Build</text>
+
+      <rect x="500" y="24" width="200" height="66" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="600" y="48" font-size="12.5" text-anchor="middle" font-weight="700" fill="currentColor">CDN</text>
+      <text x="600" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".78">fragment.html · widget.js</text>
+      <text x="600" y="80" font-size="11" text-anchor="middle" fill="currentColor" opacity=".78">depots.json · Logos</text>
+
+      <line x1="600" y1="90" x2="600" y2="146" stroke="currentColor" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="610" y="122" font-size="10.5" fill="currentColor" opacity=".8">bindet ein</text>
+
+      <rect x="440" y="148" width="320" height="58" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="600" y="172" font-size="12.5" text-anchor="middle" font-weight="700" fill="currentColor">boersennews.de · Seite mit Snippet</text>
+      <text x="600" y="190" font-size="11" text-anchor="middle" fill="currentColor" opacity=".78">Vergleichsseite, Ratgeber, Newsartikel</text>
+
+      <line x1="440" y1="177" x2="322" y2="177" stroke="#E38A00" stroke-width="1.5" marker-end="url(#a2-a)"/>
+      <text x="381" y="169" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".85">Klick auf Angebot</text>
+
+      <rect x="150" y="148" width="170" height="58" rx="3" fill="none" stroke="#E38A00" stroke-width="1.5"/>
+      <text x="235" y="172" font-size="12.5" text-anchor="middle" font-weight="700" fill="currentColor">/go/{anbieter}</text>
+      <text x="235" y="190" font-size="11" text-anchor="middle" fill="currentColor" opacity=".78">eigener Redirect</text>
+
+      <line x1="235" y1="206" x2="235" y2="256" stroke="#E38A00" stroke-width="1.5" marker-end="url(#a2-a)"/>
+      <text x="245" y="234" font-size="10.5" fill="currentColor" opacity=".85">302</text>
+      <rect x="150" y="258" width="170" height="46" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="235" y="286" font-size="12.5" text-anchor="middle" fill="currentColor">Anbieter-Website</text>
+
+      <line x1="320" y1="177" x2="470" y2="240" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#a2)"/>
+      <text x="430" y="222" font-size="10.5" fill="currentColor" opacity=".8">Klick-Event</text>
+      <rect x="472" y="240" width="180" height="46" rx="3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="562" y="268" font-size="12" text-anchor="middle" fill="currentColor">Analytics / Klick-Log</text>
+    </svg>
+    <figcaption>Redaktionelle Änderungen wirken über <code>depots.json</code> und das Fragment – ohne neuen Deploy des Widgets. Jeder Klick auf ein Angebot läuft über einen eigenen Redirect, der Affiliate-Ziel und Zählung entkoppelt.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="n">04</span> Datenmodell: Kriterien sind Daten, kein Code</h2>
+  <p class="prose">Kern des Plans: Die Vergleichskriterien stehen nicht im Quelltext, sondern in einer eigenen Liste. Ein neues Kriterium – etwa „Sparplan auf Einzelaktien“ – legt die Redaktion an, ordnet es einer Gruppe zu und trägt es bei den Anbietern nach. Das Modul erzeugt Spalten, Detailblöcke und Matrixzeilen daraus automatisch.</p>
+
+  <h3>Kriterium</h3>
+<pre><code>{
+  "id": "etf_sparplaene_kostenlos",
+  "label": "ETF-Sparpläne kostenlos",
+  "gruppe": "sparplan",                 // kosten | sparplan | handel | service
+  "typ": "zahl",                        // zahl | waehrung | prozent | ja_nein | text | liste | note
+  "einheit": "",
+  "besser": "hoch",                     // hoch | niedrig | neutral  → Sortierrichtung
+  "anzeigen_in": ["liste", "karte", "matrix", "detail"],
+  "sortierbar": true,
+  "filterbar": false,
+  "gewicht": 8,                         // Anteil an der Testnote (0 = fließt nicht ein)
+  "hinweis": "Anzahl der ETF-Sparpläne ohne Ausführungsgebühr.",
+  "pflichtfeld": true
+}</code></pre>
+
+  <h3>Anbieter</h3>
+<pre><code>{
+  "id": "smartbroker-plus",
+  "name": "Smartbroker+",
+  "betreiber": "Smartbroker AG",
+  "logo": "/logos/smartbroker-plus.svg",
+  "markenfarbe": "#0E4C92",
+  "position": 1,                        // Rang in der Sortierung „Empfehlung der Redaktion“
+  "partner": true,                      // steuert die Kennzeichnung „Anzeige“
+  "affiliate": {
+    "netzwerk": "financeads",
+    "ziel_url": "https://...",
+    "aktiv_bis": "2026-12-31",
+    "bonus_text": "80 € ETF-Bonus"
+  },
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 0,
+    "order_hinweis": "gettex & LS ab 500 € Ordervolumen, sonst 1 €",
+    "etf_sparplaene_kostenlos": 1100,
+    "zinsen_guthaben": 2.5,
+    "wertpapierkredit": true
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026"
+}</code></pre>
+
+  <div class="note" style="margin-top:14px"><b>Testnote</b>Die Note wird aus den gewichteten Kriterien berechnet und ist damit nachvollziehbar und reproduzierbar. Ein optionales Feld <code>note_override</code> erlaubt der Redaktion, im Einzelfall abzuweichen – dann wird der Grund mitgepflegt und in der Methodik ausgewiesen.</div>
+</section>
+
+<section>
+  <h2><span class="n">05</span> Pflegeoberfläche für die Redaktion</h2>
+  <p class="prose">Dieses Repository ist bereits ein Gatsby-Projekt mit Netlify-/Decap-CMS. Damit steht die Redaktionsoberfläche im Kern schon bereit – sie muss nur um die Vergleichs-Collections erweitert werden. Login per Netlify Identity oder GitHub-Account, kein zusätzliches System.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Collection</th><th>Was die Redaktion dort tut</th><th>Feldtypen</th></tr></thead>
+      <tbody>
+        <tr><td><b>Anbieter</b><br><span style="color:var(--ink-3);font-size:13px">eine Datei je Broker</span></td><td>Stammdaten, Werte je Kriterium, Logo hochladen, Affiliate-Link und Laufzeit, Prüfdatum setzen</td><td>Text, Zahl, Schalter, Datum, Bild-Upload, Auswahl</td></tr>
+        <tr><td><b>Kriterien</b></td><td>Kriterium anlegen, umbenennen, Gruppe, Typ, Gewicht und Sichtbarkeit festlegen, Reihenfolge per Drag &amp; Drop</td><td>Liste mit Unterfeldern</td></tr>
+        <tr><td><b>Einstellungen</b></td><td>Standardsortierung, Anzahl vergleichbarer Anbieter, Stand-Datum, Werbehinweis-Text, FAQ-Einträge</td><td>Text, Zahl, Markdown</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Ablauf einer Änderung</h3>
+  <ol class="prose">
+    <li>Redakteur:in ändert einen Wert in der Oberfläche und speichert.</li>
+    <li>Die Änderung geht in den Redaktionsworkflow („Entwurf → Review → Freigegeben“), zweites Augenpaar gibt frei.</li>
+    <li>Der Build läuft automatisch und aktualisiert <code>depots.json</code> und das Fragment auf dem CDN.</li>
+    <li>Nach Ablauf des Caches (5 Minuten) ist die Änderung auf allen Seiten sichtbar, auf denen das Snippet steht.</li>
+  </ol>
+  <p class="prose">Validierung beim Speichern verhindert die typischen Fehler: Pflichtfelder je Kriterium, Zahlenformate, gültige Affiliate-URL, Prüfdatum nicht älter als 90 Tage. Fehlt ein Wert, zeigt das Modul „k. A.“ statt einer Lücke.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span> Logos</h2>
+  <ul class="prose">
+    <li><b>Upload direkt am Anbieter</b> über die Medienverwaltung des CMS – SVG bevorzugt, alternativ PNG mit mindestens 200 px Höhe und transparentem Hintergrund.</li>
+    <li><b>Automatische Aufbereitung im Build:</b> Zuschnitt auf einheitliche Höhe, SVG-Optimierung, WebP-Fallback, feste Kachelgröße, damit unterschiedlich breite Logos nicht das Raster sprengen.</li>
+    <li><b>Fallback:</b> Fehlt ein Logo, rendert das Modul die Wortmarke in der Markenfarbe – wie im aktuellen Entwurf. Kein Platzhalterbild, keine leere Fläche.</li>
+    <li><b>Rechte:</b> Pro Anbieter wird die Quelle der Freigabe mitgepflegt (Presse-Bereich, Partnerprogramm, schriftliche Freigabe). Ohne Eintrag im Feld <code>logo_quelle</code> lässt sich das Logo nicht veröffentlichen.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">07</span> Affiliate-Links und Messung</h2>
+  <p class="prose">Alle Angebots-Buttons zeigen auf einen eigenen Pfad und nicht direkt auf das Partnernetzwerk. Das hat drei Vorteile: Links lassen sich zentral tauschen, Klicks sind unabhängig vom Netzwerk zählbar, und die Zieladresse steht nicht im Quelltext der Seite.</p>
+<pre><code>https://www.boersennews.de/go/smartbroker-plus?pos=1&amp;view=liste&amp;seite=depotvergleich</code></pre>
+  <ul class="prose" style="margin-top:12px">
+    <li><code>pos</code>, <code>view</code> und <code>seite</code> zeigen, welche Platzierung den Klick erzeugt hat – Grundlage für die Bewertung von Top-3-Box gegen Tabelle.</li>
+    <li>Der Redirect setzt die Netzwerk-Parameter serverseitig und antwortet mit <code>302</code>; abgelaufene Kampagnen (<code>aktiv_bis</code>) führen auf die Anbieter-Startseite statt ins Leere.</li>
+    <li>Links tragen <code>rel="sponsored nofollow"</code> und öffnen in einem neuen Tab.</li>
+    <li>Zählung als Event in GA4/Matomo <b>und</b> serverseitig im Redirect – so bleiben Zahlen auch ohne Analytics-Einwilligung belastbar.</li>
+    <li>Kennzeichnung: Partnerangebote tragen „Anzeige“, Buttons ein Sternchen, unter dem Modul steht der Werbehinweis. Die Standardsortierung „Empfehlung der Redaktion“ folgt der Testnote; jede andere Sortierung entscheidet allein nach dem gewählten Kriterium.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">08</span> Phasenplan</h2>
+  <div class="card" style="padding:6px 20px">
+    <div class="phase">
+      <div class="ph">Phase 0</div>
+      <div><h4>Entscheidungen &amp; Zugänge</h4><p>Integrationsvariante festlegen, Pfade für Fragment und Redirect abstimmen, Zugriff auf CMS-Templates und Analytics klären.</p></div>
+      <div class="pt">1 PT<small>+ Abstimmung</small></div>
+    </div>
+    <div class="phase">
+      <div class="ph">Phase 1</div>
+      <div><h4>Datenmodell &amp; Schema</h4><p>Kriterien- und Anbieterschema festschreiben, Validierung definieren, Entwurfsdaten der 14 Anbieter migrieren, Notenberechnung implementieren.</p></div>
+      <div class="pt">2–3 PT</div>
+    </div>
+    <div class="phase">
+      <div class="ph">Phase 2</div>
+      <div><h4>Modul herauslösen</h4><p>Kopf-/Fußbereich entfernen, CSS auf eigenen Namensraum begrenzen, Ansichten <code>voll</code>/<code>top3</code>/<code>matrix</code>, Rendering aus dem Datenmodell statt fester Spalten, Tastaturbedienung und Screenreader-Beschriftungen.</p></div>
+      <div class="pt">5–6 PT</div>
+    </div>
+    <div class="phase">
+      <div class="ph">Phase 3</div>
+      <div><h4>Redaktionsoberfläche</h4><p>Collections, Feldvalidierung, Logo-Upload mit Aufbereitung, Redaktionsworkflow mit Freigabe, Vorschau vor Veröffentlichung.</p></div>
+      <div class="pt">3 PT</div>
+    </div>
+    <div class="phase">
+      <div class="ph">Phase 4</div>
+      <div><h4>Affiliate-Redirect &amp; Tracking</h4><p>Redirect-Endpunkt, Parameterübergabe, Laufzeitprüfung, Klick-Log, Events, Reporting-Grundlage je Platzierung.</p></div>
+      <div class="pt">2 PT</div>
+    </div>
+    <div class="phase">
+      <div class="ph">Phase 5</div>
+      <div><h4>SEO, Performance, Recht</h4><p>Fragment-Auslieferung, strukturierte Daten für die Anbieterliste, Ladezeit-Budget, Werbehinweis und Kennzeichnung final abstimmen.</p></div>
+      <div class="pt">2 PT</div>
+    </div>
+    <div class="phase">
+      <div class="ph">Phase 6</div>
+      <div><h4>Redaktionsdaten, QA, Rollout</h4><p>Erhebung der echten Konditionen (redaktionell, parallel ab Phase 1), Browser- und Gerätetests, Testseite, schrittweiser Rollout, Monitoring der Klickstrecke.</p></div>
+      <div class="pt">2 PT<small>+ 3–5 PT Redaktion</small></div>
+    </div>
+  </div>
+  <p style="margin-top:12px" class="prose"><b>Summe Entwicklung: 16–19 Personentage.</b> Die redaktionelle Datenerhebung läuft parallel und ist der eigentliche Taktgeber – ohne geprüfte Konditionen geht der Vergleich nicht live.</p>
+</section>
+
+<section>
+  <h2><span class="n">09</span> Was wir von euch brauchen</h2>
+  <div class="decide">
+    <div class="card">
+      <h4>Integrationsweg</h4>
+      <p>Kann das CMS ein HTML-Fragment serverseitig einbinden (Include, Proxy-Pfad, API-Aufruf im Template)?</p>
+      <span class="rec">Empfehlung: Variante B – sonst fällt der Vergleich aus der Google-Suche heraus.</span>
+    </div>
+    <div class="card">
+      <h4>Datenpflege</h4>
+      <p>Pflege im Git-gestützten CMS dieses Repositories oder Anbindung an ein bestehendes Redaktionssystem?</p>
+      <span class="rec">Empfehlung: vorhandenes Decap-CMS erweitern – Oberfläche und Workflow existieren bereits.</span>
+    </div>
+    <div class="card">
+      <h4>Redirect-Pfad</h4>
+      <p>Freigabe für <code>/go/*</code> auf der Hauptdomain und Klärung, wer den Endpunkt betreibt.</p>
+      <span class="rec">Empfehlung: gleiche Domain – vermeidet Cookie- und Tracking-Verluste.</span>
+    </div>
+    <div class="card">
+      <h4>Verantwortung</h4>
+      <p>Wer pflegt die Konditionen, in welchem Rhythmus wird geprüft, wer gibt frei?</p>
+      <span class="rec">Vorschlag: feste Redaktionsrolle, Prüfung quartalsweise, Vier-Augen-Freigabe.</span>
+    </div>
+    <div class="card">
+      <h4>Affiliate-Netzwerke</h4>
+      <p>Welche Partnerprogramme und Tracking-Parameter sind aktiv, wer liefert die Deeplinks?</p>
+      <span class="rec">Nötig vor Phase 4 – bis dahin arbeiten wir mit Platzhalter-Zielen.</span>
+    </div>
+    <div class="card">
+      <h4>Logo-Freigaben</h4>
+      <p>Für welche Anbieter liegen Freigaben oder Partner-Assets vor?</p>
+      <span class="rec">Ohne Freigabe bleibt die Wortmarke – das Modul funktioniert in beiden Fällen.</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">10</span> Annahmen und Abgrenzung</h2>
+  <ul class="prose">
+    <li>Der Entwurf zeigt <b>Platzhalter-Konditionen</b>. Die echten Werte werden redaktionell erhoben; der Plan enthält dafür Aufwand, aber keine Recherche.</li>
+    <li>Der Kostenrechner im Kopfbereich („Passendes Depot finden“) ist im ersten Schritt eine Vorauswahl. Eine echte profilabhängige Kostenberechnung über die Haltedauer ist ein eigenes Vorhaben (+3–4 PT).</li>
+    <li>Nicht enthalten: Consent-Management, A/B-Testing-Infrastruktur, Übersetzungen, Anbieter-Detailseiten.</li>
+    <li>Die Aufwände setzen voraus, dass Zugriff auf CMS-Templates und eine Testumgebung zeitnah bereitstehen.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer><div class="wrap">BörsenNews · Umsetzungsplan Depotvergleich · Stand 21.08.2026 · Entwurf zur Abstimmung</div></footer>
