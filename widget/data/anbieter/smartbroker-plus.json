@@ -1,0 +1,79 @@
+{
+  "id": "smartbroker-plus",
+  "name": "Smartbroker+",
+  "betreiber": "Smartbroker AG",
+  "position": 1,
+  "partner": true,
+  "markenfarbe": "#0E4C92",
+  "wortmarke": "Smartbroker+",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "direkt",
+    "ziel_url": "https://www.smartbroker.de/",
+    "aktiv_bis": "2026-12-31",
+    "bonus_text": "80 € ETF-Bonus"
+  },
+  "tags": [
+    "Sparplan",
+    "Trading",
+    "Zinsen"
+  ],
+  "flags": [
+    "sparplan",
+    "aktien",
+    "einsteiger",
+    "vieltrader",
+    "zinsen",
+    "krypto"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 0,
+    "order_hinweis": "gettex & LS ab 500 € Ordervolumen, sonst 1 €",
+    "xetra_order": "ab 2,99 €",
+    "sparplan_kosten": "0 €",
+    "etf_sparplaene_kostenlos": 1100,
+    "etf_sparplaene_gesamt": 2300,
+    "aktien_sparplaene": 7400,
+    "mindestsparrate": "ab 1 €",
+    "sparplan_intervalle": [
+      "wöchentlich",
+      "monatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 2.5,
+    "handelsplaetze": [
+      "gettex",
+      "LS Exchange",
+      "Xetra",
+      "alle dt. Parkettbörsen"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Fonds",
+      "Anleihen",
+      "Derivate",
+      "Krypto-ETPs"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop",
+      "Trailing-Stop",
+      "OCO"
+    ],
+    "kapest": true,
+    "wertpapierkredit": true,
+    "unterdepot": true,
+    "app_ios": 4.3,
+    "app_android": 4.6,
+    "ident": "Video / eID",
+    "depotbank": "Baader Bank AG",
+    "einlagensicherung": "gesetzl. + EdB",
+    "besonderheit": "Nullprovision ab 500 €, breite Börsenauswahl und Tagesgeld in einem Konto."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

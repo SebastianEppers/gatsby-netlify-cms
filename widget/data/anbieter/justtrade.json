@@ -1,0 +1,69 @@
+{
+  "id": "justtrade",
+  "name": "justTRADE",
+  "betreiber": "Sutor Bank GmbH",
+  "position": 10,
+  "partner": false,
+  "markenfarbe": "#2D3E50",
+  "wortmarke": "justTRADE",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "",
+    "ziel_url": "https://www.justtrade.com/",
+    "aktiv_bis": "",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Krypto"
+  ],
+  "flags": [
+    "aktien",
+    "krypto",
+    "vieltrader"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 0,
+    "order_hinweis": "ab 500 € Ordervolumen",
+    "xetra_order": "nicht möglich",
+    "sparplan_kosten": "0 €",
+    "etf_sparplaene_kostenlos": 300,
+    "etf_sparplaene_gesamt": 300,
+    "aktien_sparplaene": 150,
+    "mindestsparrate": "ab 25 €",
+    "sparplan_intervalle": [
+      "monatlich",
+      "zweimonatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 0,
+    "handelsplaetze": [
+      "LS Exchange",
+      "Quotrix",
+      "Tradegate"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Derivate",
+      "Krypto"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop"
+    ],
+    "kapest": true,
+    "wertpapierkredit": false,
+    "unterdepot": false,
+    "app_ios": 4.0,
+    "app_android": 3.8,
+    "ident": "Video",
+    "depotbank": "Sutor Bank GmbH",
+    "einlagensicherung": "gesetzl. + EdB",
+    "besonderheit": "Aktien und Krypto in einem Depot ohne Ordergebühr."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

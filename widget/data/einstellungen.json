@@ -1,0 +1,110 @@
+{
+  "titel": "Depot-Vergleich 2026",
+  "stand": "2026-08-18",
+  "standard_sortierung": "empfehlung",
+  "max_vergleich": 4,
+  "redirect_basis": "/go",
+  "seiten_kennung": "depotvergleich",
+  "werbehinweis": "Mit * gekennzeichnete Links sind Partnerlinks. Alle Angaben beruhen auf den Preis- und Leistungsverzeichnissen der Anbieter zum genannten Stichtag und stellen keine Anlageberatung dar. Wertpapiere unterliegen Kursschwankungen; Verluste bis zum Totalverlust sind möglich.",
+  "gruppen": [
+    {
+      "id": "kosten",
+      "label": "Kosten",
+      "gewicht_soll": 35
+    },
+    {
+      "id": "sparplan",
+      "label": "Sparplan-Angebot",
+      "gewicht_soll": 25
+    },
+    {
+      "id": "handel",
+      "label": "Handel",
+      "gewicht_soll": 20
+    },
+    {
+      "id": "service",
+      "label": "Service & Sicherheit",
+      "gewicht_soll": 20
+    }
+  ],
+  "filter": [
+    {
+      "id": "alle",
+      "label": "Alle Anbieter"
+    },
+    {
+      "id": "sparplan",
+      "label": "ETF-Sparplan"
+    },
+    {
+      "id": "aktien",
+      "label": "Aktienhandel"
+    },
+    {
+      "id": "einsteiger",
+      "label": "Für Einsteiger"
+    },
+    {
+      "id": "vieltrader",
+      "label": "Für Vieltrader"
+    },
+    {
+      "id": "zinsen",
+      "label": "Zinsen aufs Guthaben"
+    },
+    {
+      "id": "krypto",
+      "label": "Krypto"
+    },
+    {
+      "id": "service",
+      "label": "Filiale & Beratung"
+    }
+  ],
+  "sortierungen": [
+    {
+      "id": "empfehlung",
+      "label": "Empfehlung der Redaktion"
+    },
+    {
+      "id": "note",
+      "label": "Testnote"
+    },
+    {
+      "id": "order_500",
+      "label": "Ordergebühr (500 €)"
+    },
+    {
+      "id": "etf_sparplaene_kostenlos",
+      "label": "Kostenlose ETF-Sparpläne"
+    },
+    {
+      "id": "zinsen_guthaben",
+      "label": "Zinsen auf Guthaben"
+    }
+  ],
+  "prueffrist_tage": 90,
+  "note_skala": {
+    "min": 2.0,
+    "max": 5.0
+  },
+  "note_stufen": [
+    {
+      "ab": 4.2,
+      "label": "Sehr gut"
+    },
+    {
+      "ab": 3.4,
+      "label": "Gut"
+    },
+    {
+      "ab": 2.6,
+      "label": "Befriedigend"
+    },
+    {
+      "ab": 0,
+      "label": "Ausreichend"
+    }
+  ]
+}

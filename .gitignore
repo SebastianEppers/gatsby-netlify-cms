@@ -7,3 +7,7 @@ public/
 static/admin/*.bundle.*
 .DS_Store
 yarn-error.log
+
+# Erzeugte Auslieferung des Depotvergleichs (kommt aus widget/build.js)
+# bewusst NICHT ignoriert, damit die Vorschau ohne Build funktioniert:
+# widget/dist/

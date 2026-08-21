@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depotvergleich – Vorschau der Einbindung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+<style>/* BörsenNews Depotvergleich – Modul-Styles.
+   Alle Regeln hängen an .bnv, damit sie das Portal-CSS nicht berühren und
+   umgekehrt. Farben sind Variablen mit Fallback: setzt das Portal --bn-*,
+   übernimmt das Modul sie automatisch. */
+
+.bnv{
+  --bnv-ink:var(--bn-ink,#222222);
+  --bnv-ink-2:var(--bn-ink-2,#4A4F47);
+  --bnv-ink-3:var(--bn-ink-3,#767D73);
+  --bnv-flaeche:var(--bn-flaeche,#FFFFFF);
+  --bnv-flaeche-2:var(--bn-flaeche-2,#F5F7F4);
+  --bnv-linie:var(--bn-linie,#D8DDD6);
+  --bnv-linie-stark:var(--bn-linie-stark,#BCC4B9);
+  --bnv-brand:var(--bn-brand,#2E7D32);
+  --bnv-brand-soft:var(--bn-brand-soft,#E9F3E9);
+  --bnv-auf-brand:var(--bn-auf-brand,#FFFFFF);
+  --bnv-akzent:var(--bn-akzent,#E38A00);
+  --bnv-akzent-soft:var(--bn-akzent-soft,#FDF1E0);
+  --bnv-akzent-linie:var(--bn-akzent-linie,#F0B662);
+  --bnv-ja:var(--bn-ja,#00893C);
+  --bnv-nein:var(--bn-nein,#D0021B);
+  --bnv-schatten:0 1px 2px rgba(28,28,28,.07);
+  --bnv-r:4px;
+
+  color:var(--bnv-ink);
+  font-family:inherit;
+  font-size:15px;
+  line-height:1.5;
+  -webkit-text-size-adjust:100%;
+}
+@media (prefers-color-scheme: dark){
+  .bnv:not([data-bnv-theme="hell"]){
+    --bnv-ink:#E7ECE3; --bnv-ink-2:#B4BEAD; --bnv-ink-3:#8B968A;
+    --bnv-flaeche:#1A1F17; --bnv-flaeche-2:#222820;
+    --bnv-linie:#333B2F; --bnv-linie-stark:#485242;
+    --bnv-brand:#7CC47F; --bnv-brand-soft:#1D2A1C; --bnv-auf-brand:#12150F;
+    --bnv-akzent:#F2A93B; --bnv-akzent-soft:#2E2412; --bnv-akzent-linie:#6B4E1E;
+    --bnv-ja:#4CC97C; --bnv-nein:#F0655C;
+    --bnv-schatten:0 1px 2px rgba(0,0,0,.5);
+  }
+}
+.bnv[data-bnv-theme="dunkel"]{
+  --bnv-ink:#E7ECE3; --bnv-ink-2:#B4BEAD; --bnv-ink-3:#8B968A;
+  --bnv-flaeche:#1A1F17; --bnv-flaeche-2:#222820;
+  --bnv-linie:#333B2F; --bnv-linie-stark:#485242;
+  --bnv-brand:#7CC47F; --bnv-brand-soft:#1D2A1C; --bnv-auf-brand:#12150F;
+  --bnv-akzent:#F2A93B; --bnv-akzent-soft:#2E2412; --bnv-akzent-linie:#6B4E1E;
+  --bnv-ja:#4CC97C; --bnv-nein:#F0655C;
+}
+
+.bnv *,.bnv *::before,.bnv *::after{box-sizing:border-box}
+.bnv p{margin:0 0 10px}
+.bnv b{font-weight:700}
+.bnv .bnv-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.bnv :focus-visible{outline:2px solid var(--bnv-brand);outline-offset:2px}
+
+/* Steuerung erscheint nur mit JavaScript */
+.bnv .bnv-jsonly{display:none}
+.bnv--js .bnv-steuerung{display:flex}
+.bnv--js .bnv-vergleich{display:inline-flex}
+.bnv--js .bnv-leiste--aktiv{display:flex}
+
+.bnv-steuerung{align-items:center;gap:10px;flex-wrap:wrap;padding:0 0 14px;border-bottom:1px solid var(--bnv-linie)}
+.bnv-chips{display:flex;gap:7px;flex-wrap:wrap}
+.bnv-chip{border:1px solid var(--bnv-linie-stark);background:var(--bnv-flaeche);border-radius:3px;
+  padding:6px 12px;font:inherit;font-size:13px;font-weight:600;color:var(--bnv-ink-2);cursor:pointer}
+.bnv-chip:hover{border-color:var(--bnv-brand);color:var(--bnv-brand)}
+.bnv-chip[aria-pressed="true"]{background:var(--bnv-brand);border-color:var(--bnv-brand);color:var(--bnv-auf-brand)}
+.bnv-steuerung-rechts{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bnv-sort{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--bnv-ink-3)}
+.bnv-sort select{font:inherit;font-size:14px;padding:8px 9px;border:1px solid var(--bnv-linie-stark);
+  border-radius:3px;background:var(--bnv-flaeche-2);color:var(--bnv-ink);min-width:190px}
+.bnv-umschalter{display:flex;border:1px solid var(--bnv-linie-stark);border-radius:3px;overflow:hidden}
+.bnv-umschalter button{font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;border:0;
+  background:var(--bnv-flaeche);color:var(--bnv-ink-2);cursor:pointer}
+.bnv-umschalter button[aria-selected="true"]{background:var(--bnv-brand-soft);color:var(--bnv-brand)}
+
+.bnv-ergebniszeile{font-size:13.5px;color:var(--bnv-ink-3);padding:14px 0 10px;margin:0}
+.bnv-ergebniszeile b{color:var(--bnv-ink)}
+.bnv-leer{padding:24px;background:var(--bnv-flaeche-2);border:1px solid var(--bnv-linie);
+  border-radius:var(--bnv-r);text-align:center;color:var(--bnv-ink-2)}
+
+/* Markenkachel */
+.bnv-marke{flex:none;display:inline-flex;align-items:center;justify-content:center;height:36px;width:106px;
+  padding:0 7px;border:1px solid var(--bnv-linie);border-radius:3px;background:#fff;overflow:hidden}
+.bnv-marke img{max-width:100%;max-height:24px;display:block}
+.bnv-marke--klein{height:28px;width:92px;padding:0 6px}
+.bnv-marke--klein img{max-height:18px}
+.bnv-wortmarke{font-weight:800;letter-spacing:-.03em;line-height:1.08;text-align:center;max-width:100%}
+
+.bnv-titelzeile{display:flex;align-items:baseline;gap:0;min-width:0;flex-wrap:wrap}
+.bnv-note{align-self:flex-start}
+.bnv-anzeige{font-size:10px;color:var(--bnv-ink-3);border:1px solid var(--bnv-linie);
+  padding:1px 5px;border-radius:3px;margin-left:6px;vertical-align:2px;font-weight:400;white-space:nowrap}
+
+/* Note */
+.bnv-note{display:inline-flex;align-items:center;gap:8px;margin-top:4px}
+.bnv-balken{display:inline-flex;gap:3px}
+.bnv-balken i{width:14px;height:7px;border-radius:2px;background:var(--bnv-linie-stark);display:block}
+.bnv-balken i.bnv-voll{background:var(--bnv-akzent)}
+.bnv-balken i.bnv-halb{background:linear-gradient(90deg,var(--bnv-akzent) 50%,var(--bnv-linie-stark) 50%)}
+.bnv-note>b{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.bnv-note-text{font-size:13px;font-weight:600;color:var(--bnv-ink-2)}
+.bnv-ja{color:var(--bnv-ja);font-weight:700}
+.bnv-nein{color:var(--bnv-nein);font-weight:700}
+
+/* Karten */
+.bnv-karten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:6px 0 26px}
+@media(max-width:980px){.bnv-karten{grid-template-columns:1fr}}
+.bnv-karte{position:relative;display:flex;flex-direction:column;gap:13px;padding:20px;
+  background:var(--bnv-flaeche);border:1px solid var(--bnv-linie);border-radius:var(--bnv-r);box-shadow:var(--bnv-schatten)}
+.bnv-karte--erster{border-color:var(--bnv-akzent-linie)}
+.bnv-karte--erster::before{content:"";position:absolute;inset:-1px -1px auto;height:4px;
+  background:var(--bnv-akzent);border-radius:var(--bnv-r) var(--bnv-r) 0 0}
+.bnv-band{position:absolute;top:-11px;left:16px;background:var(--bnv-akzent);color:#231803;
+  font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:2px}
+.bnv-karte-kopf{display:flex;align-items:center;gap:11px}
+.bnv-karte-titel{display:flex;flex-direction:column;min-width:0}
+.bnv-karte-titel b{font-size:17px;line-height:1.15}
+.bnv-karte-titel small{font-size:12.5px;color:var(--bnv-ink-3)}
+.bnv-rang{margin-left:auto;font-size:26px;font-weight:800;color:var(--bnv-linie-stark)}
+.bnv-karte--erster .bnv-rang{color:var(--bnv-akzent)}
+.bnv-usp{font-size:14px;color:var(--bnv-ink-2);margin:0}
+.bnv-kvliste{display:flex;flex-direction:column;gap:6px;margin:0;padding-top:12px;border-top:1px solid var(--bnv-linie)}
+.bnv-kv{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.bnv-kv dt{color:var(--bnv-ink-3);margin:0}
+.bnv-kv dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.bnv-tags{display:flex;flex-wrap:wrap;gap:6px}
+.bnv-tag{font-size:11.5px;font-weight:600;padding:3px 7px;border-radius:2px;
+  background:var(--bnv-brand-soft);color:var(--bnv-brand)}
+.bnv-tag--bonus{background:var(--bnv-akzent-soft);color:var(--bnv-akzent);border:1px solid var(--bnv-akzent-linie)}
+.bnv-karte-fuss{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.bnv-karte-fuss small{font-size:11.5px;color:var(--bnv-ink-3);text-align:center}
+
+.bnv-cta{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:14.5px;
+  padding:10px 14px;border-radius:3px;background:var(--bnv-brand);color:var(--bnv-auf-brand);
+  border:1px solid var(--bnv-brand);cursor:pointer;font-family:inherit}
+.bnv-cta:hover{filter:brightness(1.08);color:var(--bnv-auf-brand)}
+.bnv-cta--klein{padding:9px 12px;font-size:14px}
+.bnv-karte--erster .bnv-cta{background:var(--bnv-akzent);border-color:var(--bnv-akzent);color:#231803}
+
+/* Liste */
+.bnv-tabellenkopf,.bnv-reihe{display:grid;grid-template-columns:40px 2.5fr .95fr .85fr .95fr .85fr 190px;
+  gap:12px;align-items:center}
+.bnv-tabellenkopf{padding:8px 16px;margin-bottom:-1px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--bnv-ink-2);font-weight:600;background:var(--bnv-flaeche-2);border:1px solid var(--bnv-linie);
+  border-radius:var(--bnv-r) var(--bnv-r) 0 0}
+.bnv-tabellenkopf>span:first-child{grid-column:1 / span 2}
+.bnv-liste{display:flex;flex-direction:column;gap:10px}
+.bnv-eintrag{background:var(--bnv-flaeche);border:1px solid var(--bnv-linie);border-radius:var(--bnv-r);
+  box-shadow:var(--bnv-schatten);overflow:hidden}
+.bnv-eintrag--top{border-color:var(--bnv-akzent-linie)}
+.bnv-reihe{padding:16px}
+.bnv-nr{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;
+  background:var(--bnv-flaeche-2);border:1px solid var(--bnv-linie);color:var(--bnv-ink-2)}
+.bnv-eintrag--top .bnv-nr{background:var(--bnv-akzent);border-color:var(--bnv-akzent);color:#231803}
+.bnv-name{display:flex;align-items:center;gap:11px;min-width:0}
+.bnv-name>span{display:flex;flex-direction:column;min-width:0}
+.bnv-name b{font-size:15.5px;line-height:1.2}
+.bnv-name small{font-size:12.5px;color:var(--bnv-ink-3)}
+.bnv-kennzahlen{display:contents}
+.bnv-kennzahl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bnv-kennzahl b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bnv-kennzahl small{font-size:11.5px;color:var(--bnv-ink-3);line-height:1.3}
+.bnv-aktion{display:flex;flex-direction:column;gap:6px}
+.bnv-vergleich{align-items:center;gap:5px;font-size:12px;color:var(--bnv-ink-3);cursor:pointer}
+.bnv-vergleich input{accent-color:var(--bnv-brand);width:14px;height:14px}
+
+.bnv-detail{border-top:1px solid var(--bnv-linie);background:var(--bnv-flaeche-2)}
+.bnv-detail>summary{cursor:pointer;padding:11px 16px;font-size:13px;font-weight:600;color:var(--bnv-brand);
+  list-style:none;display:flex;align-items:center;gap:6px}
+.bnv-detail>summary::-webkit-details-marker{display:none}
+.bnv-detail>summary::before{content:"▸";font-size:11px}
+.bnv-detail[open]>summary::before{content:"▾"}
+.bnv-detail-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 28px;
+  padding:4px 16px 16px}
+.bnv-detail-gruppe h4{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--bnv-ink-3);
+  margin:0 0 8px;font-weight:600}
+.bnv-zeile{display:flex;justify-content:space-between;gap:14px;font-size:13.5px;
+  border-bottom:1px dotted var(--bnv-linie);padding-bottom:4px;margin-bottom:5px}
+.bnv-zeile>span:first-child{flex:1 1 auto;min-width:0;color:var(--bnv-ink-2)}
+.bnv-zeile>span:last-child{flex:0 1 auto;max-width:62%;text-align:right;font-weight:600}
+.bnv-zeile--lang{flex-direction:column;gap:1px}
+.bnv-zeile--lang>span:last-child{text-align:left;max-width:100%}
+.bnv-quelle{padding:0 16px 14px;margin:0;font-size:12px;color:var(--bnv-ink-3)}
+
+@media(max-width:1080px){
+  .bnv-tabellenkopf{display:none}
+  .bnv-reihe{grid-template-columns:36px minmax(0,1fr);grid-template-areas:"nr name" "kz kz" "cta cta";row-gap:14px}
+  .bnv-nr{grid-area:nr;align-self:start}
+  .bnv-name{grid-area:name}
+  .bnv-kennzahlen{display:grid;grid-area:kz;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;
+    border-top:1px solid var(--bnv-linie);padding-top:12px}
+  .bnv-aktion{grid-area:cta;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+  .bnv-aktion .bnv-cta{flex:1}
+  .bnv-marke{width:98px;height:32px}
+}
+
+/* Matrix */
+.bnv-matrix-rahmen{overflow-x:auto;background:var(--bnv-flaeche);border:1px solid var(--bnv-linie);
+  border-radius:var(--bnv-r);box-shadow:var(--bnv-schatten)}
+.bnv-matrix{border-collapse:collapse;width:100%;min-width:820px;font-size:13.5px}
+.bnv-matrix th,.bnv-matrix td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--bnv-linie);vertical-align:top}
+.bnv-matrix tbody th{position:sticky;left:0;background:var(--bnv-flaeche-2);font-weight:600;
+  color:var(--bnv-ink-2);font-size:13px;width:230px;min-width:230px;border-right:1px solid var(--bnv-linie);z-index:2}
+.bnv-matrix thead th{background:var(--bnv-flaeche);border-bottom:2px solid var(--bnv-brand);padding:14px}
+.bnv-matrix thead th:first-child{position:sticky;left:0;z-index:3;background:var(--bnv-flaeche-2)}
+.bnv-matrix td{font-variant-numeric:tabular-nums;font-size:13px}
+.bnv-matrix td small{display:block;color:var(--bnv-ink-3);font-size:11.5px;margin-top:2px}
+.bnv-matrix tbody tr:hover td{background:var(--bnv-brand-soft)}
+.bnv-matrix .bnv-spalte-top{background:var(--bnv-akzent-soft)}
+.bnv-matrix tbody tr:hover td.bnv-spalte-top{background:var(--bnv-akzent-soft)}
+.bnv-matrix thead th.bnv-spalte-top .bnv-cta{background:var(--bnv-akzent);border-color:var(--bnv-akzent);color:#231803}
+.bnv-mkopf{display:flex;flex-direction:column;gap:8px;min-width:186px;height:100%}
+.bnv-mkopf b{font-size:15px}
+.bnv-mkopf .bnv-cta{margin-top:auto}
+.bnv-mkopf .bnv-tag{align-self:flex-start}
+.bnv-info{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;margin-left:5px;
+  background:var(--bnv-linie);color:var(--bnv-ink-2);font-size:10px;cursor:help;vertical-align:1px}
+.bnv-fussnote{font-size:12.5px;color:var(--bnv-ink-3);padding:10px 2px 0}
+
+/* Vergleichsleiste */
+.bnv-leiste{display:none;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;bottom:0;z-index:5;
+  background:var(--bnv-flaeche);border:1px solid var(--bnv-linie-stark);border-radius:var(--bnv-r);
+  padding:10px 14px;margin-top:14px;box-shadow:0 -4px 14px -12px rgba(0,0,0,.5)}
+.bnv-wahlliste{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.bnv-wahl{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--bnv-linie);border-radius:3px;
+  padding:4px 6px 4px 4px;font-size:13px;font-weight:600}
+.bnv-wahl button{background:none;border:0;cursor:pointer;color:var(--bnv-ink-3);font-size:15px;line-height:1;padding:0 3px}
+.bnv-leiste>.bnv-cta{margin-left:auto}
+
+.bnv-werbehinweis{font-size:12.5px;color:var(--bnv-ink-2);background:var(--bnv-flaeche-2);
+  border:1px solid var(--bnv-linie);border-radius:var(--bnv-r);padding:12px 14px;margin-top:22px}
+.bnv-hinweis{position:sticky;bottom:6px;background:var(--bnv-akzent-soft);border:1px solid var(--bnv-akzent-linie);
+  color:var(--bnv-ink);border-radius:var(--bnv-r);padding:10px 14px;font-size:13.5px;margin-top:10px}
+
+@media (prefers-reduced-motion: reduce){.bnv *{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<style>
+  /* Nur für diese Vorschauseite – im Portal kommt der Rahmen aus dem CMS. */
+  body{margin:0;background:#EDEFEC;color:#222;font-family:"Open Sans",Arial,sans-serif}
+  .seite{max-width:1180px;margin:0 auto;padding:0 16px 60px}
+  .balken{background:#2E7D32;color:#fff;padding:12px 0;margin-bottom:22px}
+  .balken .seite{padding-bottom:0;display:flex;align-items:center;gap:12px}
+  .balken b{font-size:19px;font-weight:800}
+  .balken span{font-size:13px;opacity:.85}
+  h1{font-size:30px;margin:22px 0 8px}
+  .lede{max-width:70ch;color:#4A4F47;margin:0 0 22px}
+  .hinweisbox{background:#E9F3E9;border-left:3px solid #2E7D32;padding:12px 15px;font-size:13.5px;
+    color:#4A4F47;margin:0 0 22px;border-radius:0 3px 3px 0}
+  .hinweisbox b{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:#2E7D32;margin-bottom:3px}
+  code{background:#fff;border:1px solid #D8DDD6;border-radius:2px;padding:1px 5px;font-size:12.5px}
+  @media (prefers-color-scheme: dark){
+    body{background:#12150F;color:#E7ECE3}
+    .balken{background:#0F1A10}
+    .lede{color:#B4BEAD}
+    .hinweisbox{background:#1D2A1C;color:#B4BEAD;border-left-color:#7CC47F}
+    .hinweisbox b{color:#7CC47F}
+    code{background:#1A1F17;border-color:#333B2F}
+  }
+</style>
+</head>
+<body>
+<div class="balken"><div class="seite"><b>BörsenNews</b><span>Vorschau der Modul-Einbindung</span></div></div>
+<div class="seite">
+  <h1>Depot-Vergleich 2026</h1>
+  <p class="lede">Diese Seite steht stellvertretend für eine CMS-Seite: Überschrift, Einleitung und Rahmen kommen aus dem Portal, alles ab hier ist das eingebettete Modul.</p>
+  <p class="hinweisbox"><b>Vorschau</b>Das Markup unterhalb wurde beim Build erzeugt und steht so im Quelltext – ohne JavaScript bleibt die vollständige Liste inklusive aller Details lesbar. Das Skript ergänzt Filter, Sortierung und Detailvergleich. Eingebunden wird es über <code>&lt;div data-bn-depotvergleich&gt;&lt;/div&gt;</code>. Die Angebots-Buttons zeigen auf <code>/go/{anbieter}</code> – diese Weiterleitung existiert erst auf dem Portal, in der Vorschau laufen sie ins Leere. Alle Konditionen sind Platzhalter.</p>
+
+<div data-bn-depotvergleich class="bnv" data-bnv-ssr="ja" data-view="voll">
+<div class="bnv-steuerung bnv-jsonly"><div class="bnv-chips" role="group" aria-label="Anbieter filtern"><button type="button" class="bnv-chip" data-bnv-filter="alle" aria-pressed="true">Alle Anbieter</button><button type="button" class="bnv-chip" data-bnv-filter="sparplan" aria-pressed="false">ETF-Sparplan</button><button type="button" class="bnv-chip" data-bnv-filter="aktien" aria-pressed="false">Aktienhandel</button><button type="button" class="bnv-chip" data-bnv-filter="einsteiger" aria-pressed="false">Für Einsteiger</button><button type="button" class="bnv-chip" data-bnv-filter="vieltrader" aria-pressed="false">Für Vieltrader</button><button type="button" class="bnv-chip" data-bnv-filter="zinsen" aria-pressed="false">Zinsen aufs Guthaben</button><button type="button" class="bnv-chip" data-bnv-filter="krypto" aria-pressed="false">Krypto</button><button type="button" class="bnv-chip" data-bnv-filter="service" aria-pressed="false">Filiale &amp; Beratung</button></div><div class="bnv-steuerung-rechts"><label class="bnv-sort"><span>Sortierung</span><select data-bnv-sort><option value="empfehlung" selected>Empfehlung der Redaktion</option><option value="note">Testnote</option><option value="order_500">Ordergebühr (500 €)</option><option value="etf_sparplaene_kostenlos">Kostenlose ETF-Sparpläne</option><option value="zinsen_guthaben">Zinsen auf Guthaben</option></select></label><div class="bnv-umschalter" role="tablist" aria-label="Ansicht"><button type="button" role="tab" data-bnv-view="voll" aria-selected="true">Übersicht</button><button type="button" role="tab" data-bnv-view="matrix" aria-selected="false">Detailvergleich</button></div></div></div>
+<p class="bnv-ergebniszeile"><b>14 Depots</b> gefunden · sortiert nach Empfehlung der Redaktion · Konditionen vom 18.08.2026</p>
+<div class="bnv-karten"><article class="bnv-karte bnv-karte--erster"><span class="bnv-band">Testsieger · Platz 1</span><div class="bnv-karte-kopf"><span class="bnv-marke" role="img" aria-label="Smartbroker+"><span class="bnv-wortmarke" style="color:#0E4C92;font-size:11.5px">Smartbroker+</span></span><span class="bnv-karte-titel"><span class="bnv-titelzeile"><b>Smartbroker+</b><span class="bnv-anzeige" title="Partnerangebot">Anzeige</span></span><small>Smartbroker AG</small></span><span class="bnv-rang" aria-hidden="true">1</span></div><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class=""></i></span><b>4,2</b><span class="bnv-note-text">Sehr gut</span><span class="bnv-sr">von 5 Punkten</span></span><p class="bnv-usp">Nullprovision ab 500 €, breite Börsenauswahl und Tagesgeld in einem Konto.</p><dl class="bnv-kvliste"><div class="bnv-kv"><dt>Depotgebühr</dt><dd>0 €</dd></div><div class="bnv-kv"><dt>Order 500 €</dt><dd>0 €</dd></div><div class="bnv-kv"><dt>ETF-Sparpläne</dt><dd>1.100</dd></div><div class="bnv-kv"><dt>Zinsen p. a.</dt><dd>2,50 %</dd></div></dl><div class="bnv-tags"><span class="bnv-tag bnv-tag--bonus">80 € ETF-Bonus</span><span class="bnv-tag">Sparplan</span><span class="bnv-tag">Trading</span><span class="bnv-tag">Zinsen</span></div><div class="bnv-karte-fuss"><a class="bnv-cta" href="/go/smartbroker-plus?pos=1&amp;view=karte&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><small>Depoteröffnung auf der Anbieter-Website</small></div></article><article class="bnv-karte"><div class="bnv-karte-kopf"><span class="bnv-marke" role="img" aria-label="Scalable Capital"><span class="bnv-wortmarke" style="color:#0A0F1C;font-size:12.0px">Scalable<br>Capital</span></span><span class="bnv-karte-titel"><span class="bnv-titelzeile"><b>Scalable Capital</b><span class="bnv-anzeige" title="Partnerangebot">Anzeige</span></span><small>Scalable Capital GmbH</small></span><span class="bnv-rang" aria-hidden="true">2</span></div><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class=""></i></span><b>4,0</b><span class="bnv-note-text">Gut</span><span class="bnv-sr">von 5 Punkten</span></span><p class="bnv-usp">Größte Auswahl kostenloser ETF-Sparpläne mit flexiblen Intervallen.</p><dl class="bnv-kvliste"><div class="bnv-kv"><dt>Depotgebühr</dt><dd>0 €</dd></div><div class="bnv-kv"><dt>Order 500 €</dt><dd>0,99 €</dd></div><div class="bnv-kv"><dt>ETF-Sparpläne</dt><dd>2.500</dd></div><div class="bnv-kv"><dt>Zinsen p. a.</dt><dd>2,30 %</dd></div></dl><div class="bnv-tags"><span class="bnv-tag">Sparplan</span><span class="bnv-tag">Zinsen</span></div><div class="bnv-karte-fuss"><a class="bnv-cta" href="/go/scalable-capital?pos=2&amp;view=karte&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><small>Depoteröffnung auf der Anbieter-Website</small></div></article><article class="bnv-karte"><div class="bnv-karte-kopf"><span class="bnv-marke" role="img" aria-label="Trade Republic"><span class="bnv-wortmarke" style="color:#111111;font-size:12.0px">Trade<br>Republic</span></span><span class="bnv-karte-titel"><span class="bnv-titelzeile"><b>Trade Republic</b><span class="bnv-anzeige" title="Partnerangebot">Anzeige</span></span><small>Trade Republic Bank GmbH</small></span><span class="bnv-rang" aria-hidden="true">3</span></div><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-halb"></i><i class=""></i></span><b>3,9</b><span class="bnv-note-text">Gut</span><span class="bnv-sr">von 5 Punkten</span></span><p class="bnv-usp">Sehr schlanke App, alles auf einen Handelsplatz reduziert.</p><dl class="bnv-kvliste"><div class="bnv-kv"><dt>Depotgebühr</dt><dd>0 €</dd></div><div class="bnv-kv"><dt>Order 500 €</dt><dd>1 €</dd></div><div class="bnv-kv"><dt>ETF-Sparpläne</dt><dd>2.400</dd></div><div class="bnv-kv"><dt>Zinsen p. a.</dt><dd>2,00 %</dd></div></dl><div class="bnv-tags"><span class="bnv-tag">Sparplan</span><span class="bnv-tag">Einsteiger</span></div><div class="bnv-karte-fuss"><a class="bnv-cta" href="/go/trade-republic?pos=3&amp;view=karte&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><small>Depoteröffnung auf der Anbieter-Website</small></div></article></div>
+<div class="bnv-tabellenkopf" aria-hidden="true"><span>Anbieter</span><span>Depotgebühr</span><span>Order 500 €</span><span>ETF-Sparpläne</span><span>Zinsen p. a.</span><span></span></div>
+<div class="bnv-liste"><article class="bnv-eintrag bnv-eintrag--top" data-anbieter="smartbroker-plus"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">1</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="Smartbroker+"><span class="bnv-wortmarke" style="color:#0E4C92;font-size:11.5px">Smartbroker+</span></span><span><span class="bnv-titelzeile"><b>Smartbroker+</b><span class="bnv-anzeige" title="Partnerangebot">Anzeige</span></span><small>Smartbroker AG</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class=""></i></span><b>4,2</b><span class="bnv-note-text">Sehr gut</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>0 €</b><small>gettex &amp; LS ab 500 € Ordervolumen, sonst 1 €</small></span><span class="bnv-kennzahl"><b>1.100</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>2,50 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/smartbroker-plus?pos=1&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="smartbroker-plus" checked>Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu Smartbroker+</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>0 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>ab 2,99 €</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>2,50 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>0 €</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>1.100</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>2.300</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>7.400</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 1 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>wöchentlich, monatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile bnv-zeile--lang"><span>Handelsplätze</span><span>gettex, LS Exchange, Xetra, alle dt. Parkettbörsen</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Fonds, Anleihen, Derivate, Krypto-ETPs</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop, Trailing-Stop, OCO</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,3</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>4,6</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video / eID</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>Baader Bank AG</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>gesetzl. + EdB</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="scalable-capital"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">2</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="Scalable Capital"><span class="bnv-wortmarke" style="color:#0A0F1C;font-size:12.0px">Scalable<br>Capital</span></span><span><span class="bnv-titelzeile"><b>Scalable Capital</b><span class="bnv-anzeige" title="Partnerangebot">Anzeige</span></span><small>Scalable Capital GmbH</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class=""></i></span><b>4,0</b><span class="bnv-note-text">Gut</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>0,99 €</b><small>Free Broker; PRIME+ 4,99 €/Monat mit 0 € Orders</small></span><span class="bnv-kennzahl"><b>2.500</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>2,30 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/scalable-capital?pos=2&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="scalable-capital" checked>Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu Scalable Capital</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>0,99 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>3,99 €</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>2,30 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>0 €</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>2.500</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>2.700</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>1.500</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 1 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>wöchentlich, monatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile"><span>Handelsplätze</span><span>gettex, Xetra</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Fonds, Anleihen, Krypto</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop, Trailing-Stop</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,6</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>4,1</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video / eID</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>Baader Bank AG</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>gesetzl. + EdB</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="trade-republic"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">3</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="Trade Republic"><span class="bnv-wortmarke" style="color:#111111;font-size:12.0px">Trade<br>Republic</span></span><span><span class="bnv-titelzeile"><b>Trade Republic</b><span class="bnv-anzeige" title="Partnerangebot">Anzeige</span></span><small>Trade Republic Bank GmbH</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-halb"></i><i class=""></i></span><b>3,9</b><span class="bnv-note-text">Gut</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>1 €</b><small>Fremdkostenpauschale je Order</small></span><span class="bnv-kennzahl"><b>2.400</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>2,00 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/trade-republic?pos=3&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="trade-republic" checked>Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu Trade Republic</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>1 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>nicht möglich</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>2,00 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>0 €</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>2.400</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>2.400</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>2.600</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 1 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>wöchentlich, monatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile"><span>Handelsplätze</span><span>LS Exchange</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Anleihen, Derivate, Krypto</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop, Trailing-Stop</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,7</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>4,5</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>Trade Republic Bank GmbH</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>gesetzl. + Solaris</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="traders-place"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">4</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="Traders Place"><span class="bnv-wortmarke" style="color:#0B7285;font-size:12.0px">Traders<br>Place</span></span><span><span class="bnv-titelzeile"><b>Traders Place</b></span><small>Traders Place GmbH &amp; Co. KGaA</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-halb"></i><i class=""></i></span><b>3,9</b><span class="bnv-note-text">Gut</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>0 €</b><small>ab 500 € Ordervolumen, sonst 1 €</small></span><span class="bnv-kennzahl"><b>900</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>2,40 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/traders-place?pos=4&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="traders-place" checked>Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu Traders Place</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>0 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>4,90 €</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>2,40 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>0 €</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>900</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>1.900</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>1.200</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 1 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>wöchentlich, monatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile bnv-zeile--lang"><span>Handelsplätze</span><span>gettex, LS Exchange, Xetra, Tradegate</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Fonds, Anleihen, Derivate</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop, Trailing-Stop, OCO</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,5</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>4,2</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video / eID</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>Baader Bank AG</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>gesetzl. + EdB</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="finanzen-net-zero"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">5</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="finanzen.net zero"><span class="bnv-wortmarke" style="color:#10305B;font-size:12.0px">finanzen.net<br>zero</span></span><span><span class="bnv-titelzeile"><b>finanzen.net zero</b></span><small>finanzen.net zero GmbH</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-halb"></i><i class=""></i></span><b>3,5</b><span class="bnv-note-text">Gut</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>0 €</b><small>ab 500 € Ordervolumen, sonst 1 €</small></span><span class="bnv-kennzahl"><b>1.300</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>1,75 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/finanzen-net-zero?pos=5&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="finanzen-net-zero">Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu finanzen.net zero</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>0 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>nicht möglich</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>1,75 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>0 €</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>1.300</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>1.300</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>900</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 1 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>monatlich, zweimonatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile"><span>Handelsplätze</span><span>gettex</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Fonds, Derivate, Krypto</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,5</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>4,0</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>Baader Bank AG</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>gesetzl. + EdB</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="comdirect"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">6</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="comdirect"><span class="bnv-wortmarke" style="color:#0A0A0A;font-size:13.0px">comdirect</span></span><span><span class="bnv-titelzeile"><b>comdirect</b><span class="bnv-anzeige" title="Partnerangebot">Anzeige</span></span><small>Commerzbank AG</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-halb"></i><i class=""></i></span><b>3,7</b><span class="bnv-note-text">Gut</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>3,90 €</b><small>Aktionspreis 12 Monate, danach 4,90 € + 0,25 %</small></span><span class="bnv-kennzahl"><b>200</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>1,00 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/comdirect?pos=6&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="comdirect">Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu comdirect</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>3,90 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>ab 4,90 €</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>1,00 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>1,5 %</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>200</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>2.100</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>1.000</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 25 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>monatlich, zweimonatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile bnv-zeile--lang"><span>Handelsplätze</span><span>Xetra, alle dt. Börsen, Tradegate, LS Exchange, Auslandsbörsen</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Fonds, Anleihen, Derivate, Zertifikate</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ordertypen</span><span>Limit, Stop, Trailing-Stop, OCO, Next-Order</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,5</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>4,3</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video / PostIdent</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>Commerzbank AG</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>gesetzl. + BdB</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="ing"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">7</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="ING"><span class="bnv-wortmarke" style="color:#FF6200;font-size:15.0px">ING</span></span><span><span class="bnv-titelzeile"><b>ING</b><span class="bnv-anzeige" title="Partnerangebot">Anzeige</span></span><small>ING-DiBa AG</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-halb"></i><i class=""></i></span><b>3,6</b><span class="bnv-note-text">Gut</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>4,90 €</b><small>+ 0,25 % vom Kurswert, max. 69,90 €</small></span><span class="bnv-kennzahl"><b>900</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>1,25 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/ing?pos=7&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="ing">Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu ING</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>4,90 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>ab 4,90 €</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>1,25 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>1,75 %</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>900</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>2.100</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>600</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 1 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>monatlich, zweimonatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile bnv-zeile--lang"><span>Handelsplätze</span><span>Xetra, Tradegate, alle dt. Börsen, Auslandsbörsen</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Fonds, Anleihen, Derivate</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop, Trailing-Stop, OCO</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,6</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>4,4</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video / PostIdent</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>ING-DiBa AG</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>gesetzl. + BdB</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="consorsbank"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">8</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="Consorsbank"><span class="bnv-wortmarke" style="color:#0084C8;font-size:11.5px">Consorsbank</span></span><span><span class="bnv-titelzeile"><b>Consorsbank</b></span><small>BNP Paribas S.A.</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-halb"></i><i class=""></i></span><b>3,5</b><span class="bnv-note-text">Gut</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>4,95 €</b><small>+ 0,25 % vom Kurswert, max. 69 €</small></span><span class="bnv-kennzahl"><b>400</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>1,00 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/consorsbank?pos=8&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="consorsbank">Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu Consorsbank</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>4,95 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>ab 4,95 €</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>1,00 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>1,5 %</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>400</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>1.900</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>700</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 10 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>monatlich, zweimonatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile bnv-zeile--lang"><span>Handelsplätze</span><span>Xetra, Tradegate, alle dt. Börsen, Auslandsbörsen</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Fonds, Anleihen, Derivate</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop, Trailing-Stop, OCO</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,4</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>4,1</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video / PostIdent</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>BNP Paribas S.A.</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>gesetzl. + BdB</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="flatex"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">9</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="flatex"><span class="bnv-wortmarke" style="color:#2E8B2A;font-size:15.0px">flatex</span></span><span><span class="bnv-titelzeile"><b>flatex</b></span><small>flatexDEGIRO Bank AG</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class=""></i><i class=""></i></span><b>3,4</b><span class="bnv-note-text">Gut</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>5,90 €</b><small>zzgl. Handelsplatzentgelt</small></span><span class="bnv-kennzahl"><b>600</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>1,50 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/flatex?pos=9&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="flatex">Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu flatex</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>5,90 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>5,90 € + Entgelt</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>1,50 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>0 €</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>600</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>1.500</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>400</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 25 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>monatlich, zweimonatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile bnv-zeile--lang"><span>Handelsplätze</span><span>Xetra, Tradegate, gettex, Auslandsbörsen, Futures</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Fonds, Anleihen, Derivate, Futures</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop, Trailing-Stop, OCO</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>3,9</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>3,6</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video / PostIdent</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>flatexDEGIRO Bank AG</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>gesetzl. + EdB</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="justtrade"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">10</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="justTRADE"><span class="bnv-wortmarke" style="color:#2D3E50;font-size:13.0px">justTRADE</span></span><span><span class="bnv-titelzeile"><b>justTRADE</b></span><small>Sutor Bank GmbH</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class=""></i><i class=""></i></span><b>3,0</b><span class="bnv-note-text">Befriedigend</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>0 €</b><small>ab 500 € Ordervolumen</small></span><span class="bnv-kennzahl"><b>300</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>–</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/justtrade?pos=10&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="justtrade">Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu justTRADE</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>0 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>nicht möglich</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>–</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>0 €</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>300</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>300</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>150</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 25 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>monatlich, zweimonatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile"><span>Handelsplätze</span><span>LS Exchange, Quotrix, Tradegate</span></div><div class="bnv-zeile"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Derivate, Krypto</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,0</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>3,8</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>Sutor Bank GmbH</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>gesetzl. + EdB</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="dkb"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">11</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="DKB"><span class="bnv-wortmarke" style="color:#0C4C8A;font-size:15.0px">DKB</span></span><span><span class="bnv-titelzeile"><b>DKB</b></span><small>Deutsche Kreditbank AG</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-halb"></i><i class=""></i><i class=""></i></span><b>2,8</b><span class="bnv-note-text">Befriedigend</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>10 €</b><small>Festpreis je Order, unabhängig vom Volumen</small></span><span class="bnv-kennzahl"><b>200</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>0,50 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/dkb?pos=11&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="dkb">Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu DKB</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>10 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>10 €</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>0,50 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>1,50 €</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>200</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>1.100</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>300</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 50 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>monatlich, zweimonatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile bnv-zeile--lang"><span>Handelsplätze</span><span>Xetra, alle dt. Börsen, Tradegate</span></div><div class="bnv-zeile"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Fonds, Anleihen</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,5</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>4,2</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video / eID</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>Deutsche Kreditbank AG</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>gesetzl. + BdB</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="xtb"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">12</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="XTB"><span class="bnv-wortmarke" style="color:#D42A2A;font-size:15.0px">XTB</span></span><span><span class="bnv-titelzeile"><b>XTB</b></span><small>XTB S.A.</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class=""></i><i class=""></i></span><b>3,0</b><span class="bnv-note-text">Befriedigend</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>0 €</b><small>bis 100.000 € Monatsumsatz, danach 0,2 %</small></span><span class="bnv-kennzahl"><b>–</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>2,00 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/xtb?pos=12&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="xtb">Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu XTB</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>0 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>nicht möglich</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>2,00 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>–</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>–</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>400</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>–</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>–</span></div><div class="bnv-zeile"><span>Ausführungsintervalle</span><span>k. A.</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile"><span>Handelsplätze</span><span>Auslandsbörsen (US, EU), CFDs</span></div><div class="bnv-zeile"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, CFDs</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop, Trailing-Stop</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,4</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>4,3</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>XTB S.A. (PL)</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>poln. Einlagensicherung</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="s-broker"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">13</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="S Broker"><span class="bnv-wortmarke" style="color:#E2001A;font-size:13.0px">S Broker</span></span><span><span class="bnv-titelzeile"><b>S Broker</b></span><small>Sparkassen-Finanzgruppe</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-voll"></i><i class=""></i><i class=""></i></span><b>3,3</b><span class="bnv-note-text">Befriedigend</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>4,99 €</b><small>+ 0,25 %, max. 54,99 €; Depot ab 1 Order/Quartal kostenfrei</small></span><span class="bnv-kennzahl"><b>300</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>0,75 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/s-broker?pos=13&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="s-broker">Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu S Broker</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>4,99 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>ab 4,99 €</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>0,75 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>2,5 %</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>300</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>1.400</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>200</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 25 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>monatlich, zweimonatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile bnv-zeile--lang"><span>Handelsplätze</span><span>Xetra, alle dt. Börsen, Tradegate, Auslandsbörsen</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Fonds, Anleihen, Derivate</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop, Trailing-Stop, OCO</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>4,1</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>3,9</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video / Filiale</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>Landesbank Baden-Württemberg</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>Sicherungssystem der Sparkassen</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article><article class="bnv-eintrag" data-anbieter="1822direkt"><div class="bnv-reihe"><span class="bnv-nr" aria-hidden="true">14</span><div class="bnv-name"><span class="bnv-marke" role="img" aria-label="1822direkt"><span class="bnv-wortmarke" style="color:#005CA9;font-size:13.0px">1822direkt</span></span><span><span class="bnv-titelzeile"><b>1822direkt</b></span><small>Frankfurter Sparkasse</small><span class="bnv-note"><span class="bnv-balken" aria-hidden="true"><i class="bnv-voll"></i><i class="bnv-voll"></i><i class="bnv-halb"></i><i class=""></i><i class=""></i></span><b>2,8</b><span class="bnv-note-text">Befriedigend</span><span class="bnv-sr">von 5 Punkten</span></span></span></div><div class="bnv-kennzahlen"><span class="bnv-kennzahl"><b>0 €</b><small>Depotgebühr</small></span><span class="bnv-kennzahl"><b>4,90 €</b><small>+ 0,25 %, max. 49,90 €</small></span><span class="bnv-kennzahl"><b>100</b><small>ETF-Sparpläne</small></span><span class="bnv-kennzahl"><b>0,50 %</b><small>Zinsen p. a.</small></span></div><div class="bnv-aktion"><a class="bnv-cta bnv-cta--klein" href="/go/1822direkt?pos=14&amp;view=liste&amp;seite=depotvergleich" target="_blank" rel="sponsored nofollow noopener">Zum Angebot*</a><label class="bnv-vergleich bnv-jsonly"><input type="checkbox" data-bnv-vergleich value="1822direkt">Vergleichen</label></div></div><details class="bnv-detail"><summary>Alle Details zu 1822direkt</summary><div class="bnv-detail-raster"><div class="bnv-detail-gruppe"><h4>Kosten</h4><div class="bnv-zeile"><span>Depotgebühr p. a.</span><span>0 €</span></div><div class="bnv-zeile"><span>Kosten pro Order (500 €)</span><span>4,90 €</span></div><div class="bnv-zeile"><span>Xetra-Order</span><span>ab 4,90 €</span></div><div class="bnv-zeile"><span>Zinsen auf Guthaben</span><span>0,50 %</span></div></div><div class="bnv-detail-gruppe"><h4>Sparplan-Angebot</h4><div class="bnv-zeile"><span>Kosten ETF-Sparplan</span><span>1,5 %</span></div><div class="bnv-zeile"><span>ETF-Sparpläne kostenlos</span><span>100</span></div><div class="bnv-zeile"><span>ETF-Sparpläne gesamt</span><span>900</span></div><div class="bnv-zeile"><span>Aktien-Sparpläne</span><span>150</span></div><div class="bnv-zeile"><span>Mindestsparrate</span><span>ab 25 €</span></div><div class="bnv-zeile bnv-zeile--lang"><span>Ausführungsintervalle</span><span>monatlich, zweimonatlich, quartalsweise</span></div></div><div class="bnv-detail-gruppe"><h4>Handel</h4><div class="bnv-zeile bnv-zeile--lang"><span>Handelsplätze</span><span>Xetra, alle dt. Börsen, Tradegate</span></div><div class="bnv-zeile"><span>Verfügbare Wertpapiere</span><span>Aktien, ETFs, Fonds, Anleihen</span></div><div class="bnv-zeile"><span>Ordertypen</span><span>Limit, Stop</span></div><div class="bnv-zeile"><span>Wertpapierkredit</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div></div><div class="bnv-detail-gruppe"><h4>Service &amp; Sicherheit</h4><div class="bnv-zeile"><span>KapESt-Abführung</span><span><span class="bnv-ja" role="img" aria-label="ja">✓</span></span></div><div class="bnv-zeile"><span>Unterdepot möglich</span><span><span class="bnv-nein" role="img" aria-label="nein">✕</span></span></div><div class="bnv-zeile"><span>App-Bewertung iOS</span><span>3,8</span></div><div class="bnv-zeile"><span>App-Bewertung Android</span><span>3,5</span></div><div class="bnv-zeile"><span>Ident-Verfahren</span><span>Video / PostIdent</span></div><div class="bnv-zeile"><span>Depotführende Bank</span><span>Frankfurter Sparkasse</span></div><div class="bnv-zeile"><span>Einlagensicherung</span><span>Sicherungssystem der Sparkassen</span></div></div></div><p class="bnv-quelle">Geprüft am 18.08.2026 · Preis- und Leistungsverzeichnis, Stand 08/2026</p></details></article></div>
+<p class="bnv-werbehinweis"><b>Werbehinweis:</b> Mit * gekennzeichnete Links sind Partnerlinks. Alle Angaben beruhen auf den Preis- und Leistungsverzeichnissen der Anbieter zum genannten Stichtag und stellen keine Anlageberatung dar. Wertpapiere unterliegen Kursschwankungen; Verluste bis zum Totalverlust sind möglich.</p>
+<div class="bnv-leiste bnv-jsonly bnv-leiste--aktiv"><strong>Vergleichen:</strong><div class="bnv-wahlliste"><span class="bnv-wahl"><span class="bnv-marke bnv-marke--klein" role="img" aria-label="Smartbroker+"><span class="bnv-wortmarke" style="color:#0E4C92;font-size:9.4px">Smartbroker+</span></span>Smartbroker+<button type="button" data-bnv-entfernen="smartbroker-plus" aria-label="Smartbroker+ aus dem Vergleich entfernen">×</button></span><span class="bnv-wahl"><span class="bnv-marke bnv-marke--klein" role="img" aria-label="Scalable Capital"><span class="bnv-wortmarke" style="color:#0A0F1C;font-size:9.8px">Scalable<br>Capital</span></span>Scalable Capital<button type="button" data-bnv-entfernen="scalable-capital" aria-label="Scalable Capital aus dem Vergleich entfernen">×</button></span><span class="bnv-wahl"><span class="bnv-marke bnv-marke--klein" role="img" aria-label="Trade Republic"><span class="bnv-wortmarke" style="color:#111111;font-size:9.8px">Trade<br>Republic</span></span>Trade Republic<button type="button" data-bnv-entfernen="trade-republic" aria-label="Trade Republic aus dem Vergleich entfernen">×</button></span><span class="bnv-wahl"><span class="bnv-marke bnv-marke--klein" role="img" aria-label="Traders Place"><span class="bnv-wortmarke" style="color:#0B7285;font-size:9.8px">Traders<br>Place</span></span>Traders Place<button type="button" data-bnv-entfernen="traders-place" aria-label="Traders Place aus dem Vergleich entfernen">×</button></span></div><button type="button" class="bnv-cta bnv-cta--klein" data-bnv-view="matrix">Detailvergleich öffnen</button></div>
+</div>
+
+
+</div>
+<script>window.BNV_DATEN={"einstellungen":{"titel":"Depot-Vergleich 2026","stand":"2026-08-18","standard_sortierung":"empfehlung","max_vergleich":4,"redirect_basis":"/go","seiten_kennung":"depotvergleich","werbehinweis":"Mit * gekennzeichnete Links sind Partnerlinks. Alle Angaben beruhen auf den Preis- und Leistungsverzeichnissen der Anbieter zum genannten Stichtag und stellen keine Anlageberatung dar. Wertpapiere unterliegen Kursschwankungen; Verluste bis zum Totalverlust sind möglich.","gruppen":[{"id":"kosten","label":"Kosten","gewicht_soll":35},{"id":"sparplan","label":"Sparplan-Angebot","gewicht_soll":25},{"id":"handel","label":"Handel","gewicht_soll":20},{"id":"service","label":"Service & Sicherheit","gewicht_soll":20}],"filter":[{"id":"alle","label":"Alle Anbieter"},{"id":"sparplan","label":"ETF-Sparplan"},{"id":"aktien","label":"Aktienhandel"},{"id":"einsteiger","label":"Für Einsteiger"},{"id":"vieltrader","label":"Für Vieltrader"},{"id":"zinsen","label":"Zinsen aufs Guthaben"},{"id":"krypto","label":"Krypto"},{"id":"service","label":"Filiale & Beratung"}],"sortierungen":[{"id":"empfehlung","label":"Empfehlung der Redaktion"},{"id":"note","label":"Testnote"},{"id":"order_500","label":"Ordergebühr (500 €)"},{"id":"etf_sparplaene_kostenlos","label":"Kostenlose ETF-Sparpläne"},{"id":"zinsen_guthaben","label":"Zinsen auf Guthaben"}],"prueffrist_tage":90,"note_skala":{"min":2,"max":5},"note_stufen":[{"ab":4.2,"label":"Sehr gut"},{"ab":3.4,"label":"Gut"},{"ab":2.6,"label":"Befriedigend"},{"ab":0,"label":"Ausreichend"}]},"kriterien":[{"id":"depotgebuehr","label":"Depotgebühr p. a.","gruppe":"kosten","typ":"waehrung","besser":"niedrig","anzeigen_in":["liste","karte","matrix","detail"],"sortierbar":true,"filterbar":false,"gewicht":10,"hinweis":"Jährliche Grundgebühr für die Depotführung.","pflichtfeld":true,"kurzlabel":"Depotgebühr"},{"id":"order_500","label":"Kosten pro Order (500 €)","gruppe":"kosten","typ":"waehrung","besser":"niedrig","anzeigen_in":["liste","karte","matrix","detail"],"sortierbar":true,"filterbar":false,"gewicht":14,"hinweis":"Gebühr für eine Inlandsorder über 500 € am günstigsten Handelsplatz.","pflichtfeld":true,"kurzlabel":"Order 500 €","notiz_feld":"order_hinweis"},{"id":"xetra_order","label":"Xetra-Order","gruppe":"kosten","typ":"text","besser":"neutral","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":0,"hinweis":"Kosten einer Order über den Referenzmarkt Xetra.","pflichtfeld":false},{"id":"sparplan_kosten","label":"Kosten ETF-Sparplan","gruppe":"sparplan","typ":"text","besser":"neutral","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":0,"hinweis":"Ausführungsgebühr je Sparplanrate.","pflichtfeld":true},{"id":"etf_sparplaene_kostenlos","label":"ETF-Sparpläne kostenlos","gruppe":"sparplan","typ":"zahl","besser":"hoch","anzeigen_in":["liste","karte","matrix","detail"],"sortierbar":true,"filterbar":false,"gewicht":14,"hinweis":"Anzahl der ETF-Sparpläne ohne Ausführungsgebühr.","pflichtfeld":true,"kurzlabel":"ETF-Sparpläne"},{"id":"etf_sparplaene_gesamt","label":"ETF-Sparpläne gesamt","gruppe":"sparplan","typ":"zahl","besser":"hoch","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":4,"hinweis":"Gesamtzahl sparplanfähiger ETFs.","pflichtfeld":true},{"id":"aktien_sparplaene","label":"Aktien-Sparpläne","gruppe":"sparplan","typ":"zahl","besser":"hoch","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":5,"hinweis":"Anzahl sparplanfähiger Einzelaktien.","pflichtfeld":false},{"id":"mindestsparrate","label":"Mindestsparrate","gruppe":"sparplan","typ":"text","besser":"neutral","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":0,"hinweis":"Kleinstmögliche Sparrate je Ausführung.","pflichtfeld":false},{"id":"sparplan_intervalle","label":"Ausführungsintervalle","gruppe":"sparplan","typ":"liste","besser":"hoch","anzeigen_in":["detail"],"sortierbar":false,"filterbar":false,"gewicht":2,"hinweis":"Mögliche Rhythmen der Sparplanausführung.","pflichtfeld":false},{"id":"zinsen_guthaben","label":"Zinsen auf Guthaben","gruppe":"kosten","typ":"prozent","besser":"hoch","anzeigen_in":["liste","karte","matrix","detail"],"sortierbar":true,"filterbar":false,"gewicht":8,"hinweis":"Verzinsung des Verrechnungskontos p. a.","pflichtfeld":true,"kurzlabel":"Zinsen p. a."},{"id":"handelsplaetze","label":"Handelsplätze","gruppe":"handel","typ":"liste","besser":"hoch","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":8,"hinweis":"Verfügbare Börsen und außerbörsliche Handelspartner.","pflichtfeld":true},{"id":"wertpapiere","label":"Verfügbare Wertpapiere","gruppe":"handel","typ":"liste","besser":"hoch","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":6,"hinweis":"Handelbare Anlageklassen.","pflichtfeld":true},{"id":"ordertypen","label":"Ordertypen","gruppe":"handel","typ":"liste","besser":"hoch","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":3,"hinweis":"Unterstützte Orderzusätze.","pflichtfeld":false},{"id":"kapest","label":"KapESt-Abführung","gruppe":"service","typ":"ja_nein","besser":"hoch","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":6,"hinweis":"Automatische Abführung der Kapitalertragsteuer an das Finanzamt.","pflichtfeld":true},{"id":"wertpapierkredit","label":"Wertpapierkredit","gruppe":"handel","typ":"ja_nein","besser":"hoch","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":2,"hinweis":"Beleihung des Depots möglich.","pflichtfeld":false},{"id":"unterdepot","label":"Unterdepot möglich","gruppe":"service","typ":"ja_nein","besser":"hoch","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":2,"hinweis":"Mehrere Depots unter einem Zugang.","pflichtfeld":false},{"id":"app_ios","label":"App-Bewertung iOS","gruppe":"service","typ":"note5","besser":"hoch","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":5,"hinweis":"Durchschnittsbewertung im App Store.","pflichtfeld":false},{"id":"app_android","label":"App-Bewertung Android","gruppe":"service","typ":"note5","besser":"hoch","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":5,"hinweis":"Durchschnittsbewertung im Play Store.","pflichtfeld":false},{"id":"ident","label":"Ident-Verfahren","gruppe":"service","typ":"text","besser":"neutral","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":0,"hinweis":"Verfahren zur Legitimation bei der Depoteröffnung.","pflichtfeld":false},{"id":"depotbank","label":"Depotführende Bank","gruppe":"service","typ":"text","besser":"neutral","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":0,"hinweis":"Institut, das das Depot führt.","pflichtfeld":true},{"id":"einlagensicherung","label":"Einlagensicherung","gruppe":"service","typ":"text","besser":"neutral","anzeigen_in":["matrix","detail"],"sortierbar":false,"filterbar":false,"gewicht":0,"hinweis":"Absicherung des Guthabens auf dem Verrechnungskonto.","pflichtfeld":true},{"id":"besonderheit","label":"Besonderheit","gruppe":"service","typ":"text","besser":"neutral","anzeigen_in":["matrix"],"sortierbar":false,"filterbar":false,"gewicht":0,"hinweis":"Redaktionelle Einordnung in einem Satz.","pflichtfeld":false}],"anbieter":[{"id":"smartbroker-plus","name":"Smartbroker+","betreiber":"Smartbroker AG","position":1,"partner":true,"markenfarbe":"#0E4C92","wortmarke":"Smartbroker+","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"direkt","ziel_url":"https://www.smartbroker.de/","aktiv_bis":"2026-12-31","bonus_text":"80 € ETF-Bonus"},"tags":["Sparplan","Trading","Zinsen"],"flags":["sparplan","aktien","einsteiger","vieltrader","zinsen","krypto"],"werte":{"depotgebuehr":0,"order_500":0,"order_hinweis":"gettex & LS ab 500 € Ordervolumen, sonst 1 €","xetra_order":"ab 2,99 €","sparplan_kosten":"0 €","etf_sparplaene_kostenlos":1100,"etf_sparplaene_gesamt":2300,"aktien_sparplaene":7400,"mindestsparrate":"ab 1 €","sparplan_intervalle":["wöchentlich","monatlich","quartalsweise"],"zinsen_guthaben":2.5,"handelsplaetze":["gettex","LS Exchange","Xetra","alle dt. Parkettbörsen"],"wertpapiere":["Aktien","ETFs","Fonds","Anleihen","Derivate","Krypto-ETPs"],"ordertypen":["Limit","Stop","Trailing-Stop","OCO"],"kapest":true,"wertpapierkredit":true,"unterdepot":true,"app_ios":4.3,"app_android":4.6,"ident":"Video / eID","depotbank":"Baader Bank AG","einlagensicherung":"gesetzl. + EdB","besonderheit":"Nullprovision ab 500 €, breite Börsenauswahl und Tagesgeld in einem Konto."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"scalable-capital","name":"Scalable Capital","betreiber":"Scalable Capital GmbH","position":2,"partner":true,"markenfarbe":"#0A0F1C","wortmarke":"Scalable Capital","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"financeads","ziel_url":"https://de.scalable.capital/","aktiv_bis":"2026-12-31","bonus_text":""},"tags":["Sparplan","Zinsen"],"flags":["sparplan","aktien","einsteiger","zinsen","krypto"],"werte":{"depotgebuehr":0,"order_500":0.99,"order_hinweis":"Free Broker; PRIME+ 4,99 €/Monat mit 0 € Orders","xetra_order":"3,99 €","sparplan_kosten":"0 €","etf_sparplaene_kostenlos":2500,"etf_sparplaene_gesamt":2700,"aktien_sparplaene":1500,"mindestsparrate":"ab 1 €","sparplan_intervalle":["wöchentlich","monatlich","quartalsweise"],"zinsen_guthaben":2.3,"handelsplaetze":["gettex","Xetra"],"wertpapiere":["Aktien","ETFs","Fonds","Anleihen","Krypto"],"ordertypen":["Limit","Stop","Trailing-Stop"],"kapest":true,"wertpapierkredit":true,"unterdepot":false,"app_ios":4.6,"app_android":4.1,"ident":"Video / eID","depotbank":"Baader Bank AG","einlagensicherung":"gesetzl. + EdB","besonderheit":"Größte Auswahl kostenloser ETF-Sparpläne mit flexiblen Intervallen."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"trade-republic","name":"Trade Republic","betreiber":"Trade Republic Bank GmbH","position":3,"partner":true,"markenfarbe":"#111111","wortmarke":"Trade Republic","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"financeads","ziel_url":"https://www.traderepublic.com/","aktiv_bis":"2026-12-31","bonus_text":""},"tags":["Sparplan","Einsteiger"],"flags":["sparplan","aktien","einsteiger","zinsen","krypto"],"werte":{"depotgebuehr":0,"order_500":1,"order_hinweis":"Fremdkostenpauschale je Order","xetra_order":"nicht möglich","sparplan_kosten":"0 €","etf_sparplaene_kostenlos":2400,"etf_sparplaene_gesamt":2400,"aktien_sparplaene":2600,"mindestsparrate":"ab 1 €","sparplan_intervalle":["wöchentlich","monatlich","quartalsweise"],"zinsen_guthaben":2,"handelsplaetze":["LS Exchange"],"wertpapiere":["Aktien","ETFs","Anleihen","Derivate","Krypto"],"ordertypen":["Limit","Stop","Trailing-Stop"],"kapest":true,"wertpapierkredit":false,"unterdepot":false,"app_ios":4.7,"app_android":4.5,"ident":"Video","depotbank":"Trade Republic Bank GmbH","einlagensicherung":"gesetzl. + Solaris","besonderheit":"Sehr schlanke App, alles auf einen Handelsplatz reduziert."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"traders-place","name":"Traders Place","betreiber":"Traders Place GmbH & Co. KGaA","position":4,"partner":false,"markenfarbe":"#0B7285","wortmarke":"Traders Place","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"","ziel_url":"https://tradersplace.de/","aktiv_bis":"","bonus_text":""},"tags":["Trading"],"flags":["sparplan","aktien","vieltrader","zinsen"],"werte":{"depotgebuehr":0,"order_500":0,"order_hinweis":"ab 500 € Ordervolumen, sonst 1 €","xetra_order":"4,90 €","sparplan_kosten":"0 €","etf_sparplaene_kostenlos":900,"etf_sparplaene_gesamt":1900,"aktien_sparplaene":1200,"mindestsparrate":"ab 1 €","sparplan_intervalle":["wöchentlich","monatlich","quartalsweise"],"zinsen_guthaben":2.4,"handelsplaetze":["gettex","LS Exchange","Xetra","Tradegate"],"wertpapiere":["Aktien","ETFs","Fonds","Anleihen","Derivate"],"ordertypen":["Limit","Stop","Trailing-Stop","OCO"],"kapest":true,"wertpapierkredit":false,"unterdepot":true,"app_ios":4.5,"app_android":4.2,"ident":"Video / eID","depotbank":"Baader Bank AG","einlagensicherung":"gesetzl. + EdB","besonderheit":"Viele Handelsplätze bei Neobroker-Preisen."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"finanzen-net-zero","name":"finanzen.net zero","betreiber":"finanzen.net zero GmbH","position":5,"partner":false,"markenfarbe":"#10305B","wortmarke":"finanzen.net zero","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"","ziel_url":"https://zero.finanzen.net/","aktiv_bis":"","bonus_text":""},"tags":["Einsteiger"],"flags":["sparplan","aktien","einsteiger","krypto"],"werte":{"depotgebuehr":0,"order_500":0,"order_hinweis":"ab 500 € Ordervolumen, sonst 1 €","xetra_order":"nicht möglich","sparplan_kosten":"0 €","etf_sparplaene_kostenlos":1300,"etf_sparplaene_gesamt":1300,"aktien_sparplaene":900,"mindestsparrate":"ab 1 €","sparplan_intervalle":["monatlich","zweimonatlich","quartalsweise"],"zinsen_guthaben":1.75,"handelsplaetze":["gettex"],"wertpapiere":["Aktien","ETFs","Fonds","Derivate","Krypto"],"ordertypen":["Limit","Stop"],"kapest":true,"wertpapierkredit":false,"unterdepot":false,"app_ios":4.5,"app_android":4,"ident":"Video","depotbank":"Baader Bank AG","einlagensicherung":"gesetzl. + EdB","besonderheit":"Kostenloser Handel ab 500 €, eng verzahnt mit dem Finanzportal."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"comdirect","name":"comdirect","betreiber":"Commerzbank AG","position":6,"partner":true,"markenfarbe":"#0A0A0A","wortmarke":"comdirect","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"financeads","ziel_url":"https://www.comdirect.de/","aktiv_bis":"2026-12-31","bonus_text":""},"tags":["Vollbank","Service"],"flags":["aktien","einsteiger","service"],"werte":{"depotgebuehr":0,"order_500":3.9,"order_hinweis":"Aktionspreis 12 Monate, danach 4,90 € + 0,25 %","xetra_order":"ab 4,90 €","sparplan_kosten":"1,5 %","etf_sparplaene_kostenlos":200,"etf_sparplaene_gesamt":2100,"aktien_sparplaene":1000,"mindestsparrate":"ab 25 €","sparplan_intervalle":["monatlich","zweimonatlich","quartalsweise"],"zinsen_guthaben":1,"handelsplaetze":["Xetra","alle dt. Börsen","Tradegate","LS Exchange","Auslandsbörsen"],"wertpapiere":["Aktien","ETFs","Fonds","Anleihen","Derivate","Zertifikate"],"ordertypen":["Limit","Stop","Trailing-Stop","OCO","Next-Order"],"kapest":true,"wertpapierkredit":true,"unterdepot":true,"app_ios":4.5,"app_android":4.3,"ident":"Video / PostIdent","depotbank":"Commerzbank AG","einlagensicherung":"gesetzl. + BdB","besonderheit":"Volles Bankpaket mit Girokonto, Beratung und Auslandsbörsen."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"ing","name":"ING","betreiber":"ING-DiBa AG","position":7,"partner":true,"markenfarbe":"#FF6200","wortmarke":"ING","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"financeads","ziel_url":"https://www.ing.de/","aktiv_bis":"2026-12-31","bonus_text":""},"tags":["Vollbank","Sparplan"],"flags":["sparplan","aktien","einsteiger","service"],"werte":{"depotgebuehr":0,"order_500":4.9,"order_hinweis":"+ 0,25 % vom Kurswert, max. 69,90 €","xetra_order":"ab 4,90 €","sparplan_kosten":"1,75 %","etf_sparplaene_kostenlos":900,"etf_sparplaene_gesamt":2100,"aktien_sparplaene":600,"mindestsparrate":"ab 1 €","sparplan_intervalle":["monatlich","zweimonatlich","quartalsweise"],"zinsen_guthaben":1.25,"handelsplaetze":["Xetra","Tradegate","alle dt. Börsen","Auslandsbörsen"],"wertpapiere":["Aktien","ETFs","Fonds","Anleihen","Derivate"],"ordertypen":["Limit","Stop","Trailing-Stop","OCO"],"kapest":true,"wertpapierkredit":true,"unterdepot":false,"app_ios":4.6,"app_android":4.4,"ident":"Video / PostIdent","depotbank":"ING-DiBa AG","einlagensicherung":"gesetzl. + BdB","besonderheit":"Große Auswahl kostenloser Sparpläne bei einer Vollbank."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"consorsbank","name":"Consorsbank","betreiber":"BNP Paribas S.A.","position":8,"partner":false,"markenfarbe":"#0084C8","wortmarke":"Consorsbank","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"","ziel_url":"https://www.consorsbank.de/","aktiv_bis":"","bonus_text":""},"tags":["Vollbank"],"flags":["sparplan","aktien","service"],"werte":{"depotgebuehr":0,"order_500":4.95,"order_hinweis":"+ 0,25 % vom Kurswert, max. 69 €","xetra_order":"ab 4,95 €","sparplan_kosten":"1,5 %","etf_sparplaene_kostenlos":400,"etf_sparplaene_gesamt":1900,"aktien_sparplaene":700,"mindestsparrate":"ab 10 €","sparplan_intervalle":["monatlich","zweimonatlich","quartalsweise"],"zinsen_guthaben":1,"handelsplaetze":["Xetra","Tradegate","alle dt. Börsen","Auslandsbörsen"],"wertpapiere":["Aktien","ETFs","Fonds","Anleihen","Derivate"],"ordertypen":["Limit","Stop","Trailing-Stop","OCO"],"kapest":true,"wertpapierkredit":true,"unterdepot":true,"app_ios":4.4,"app_android":4.1,"ident":"Video / PostIdent","depotbank":"BNP Paribas S.A.","einlagensicherung":"gesetzl. + BdB","besonderheit":"Klassisches Direktbank-Depot mit Wertpapierkredit."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"flatex","name":"flatex","betreiber":"flatexDEGIRO Bank AG","position":9,"partner":false,"markenfarbe":"#2E8B2A","wortmarke":"flatex","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"","ziel_url":"https://www.flatex.de/","aktiv_bis":"","bonus_text":""},"tags":["Trading"],"flags":["aktien","vieltrader"],"werte":{"depotgebuehr":0,"order_500":5.9,"order_hinweis":"zzgl. Handelsplatzentgelt","xetra_order":"5,90 € + Entgelt","sparplan_kosten":"0 €","etf_sparplaene_kostenlos":600,"etf_sparplaene_gesamt":1500,"aktien_sparplaene":400,"mindestsparrate":"ab 25 €","sparplan_intervalle":["monatlich","zweimonatlich","quartalsweise"],"zinsen_guthaben":1.5,"handelsplaetze":["Xetra","Tradegate","gettex","Auslandsbörsen","Futures"],"wertpapiere":["Aktien","ETFs","Fonds","Anleihen","Derivate","Futures"],"ordertypen":["Limit","Stop","Trailing-Stop","OCO"],"kapest":true,"wertpapierkredit":true,"unterdepot":false,"app_ios":3.9,"app_android":3.6,"ident":"Video / PostIdent","depotbank":"flatexDEGIRO Bank AG","einlagensicherung":"gesetzl. + EdB","besonderheit":"Festpreismodell auch bei großen Ordervolumina."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"justtrade","name":"justTRADE","betreiber":"Sutor Bank GmbH","position":10,"partner":false,"markenfarbe":"#2D3E50","wortmarke":"justTRADE","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"","ziel_url":"https://www.justtrade.com/","aktiv_bis":"","bonus_text":""},"tags":["Krypto"],"flags":["aktien","krypto","vieltrader"],"werte":{"depotgebuehr":0,"order_500":0,"order_hinweis":"ab 500 € Ordervolumen","xetra_order":"nicht möglich","sparplan_kosten":"0 €","etf_sparplaene_kostenlos":300,"etf_sparplaene_gesamt":300,"aktien_sparplaene":150,"mindestsparrate":"ab 25 €","sparplan_intervalle":["monatlich","zweimonatlich","quartalsweise"],"zinsen_guthaben":0,"handelsplaetze":["LS Exchange","Quotrix","Tradegate"],"wertpapiere":["Aktien","ETFs","Derivate","Krypto"],"ordertypen":["Limit","Stop"],"kapest":true,"wertpapierkredit":false,"unterdepot":false,"app_ios":4,"app_android":3.8,"ident":"Video","depotbank":"Sutor Bank GmbH","einlagensicherung":"gesetzl. + EdB","besonderheit":"Aktien und Krypto in einem Depot ohne Ordergebühr."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"dkb","name":"DKB","betreiber":"Deutsche Kreditbank AG","position":11,"partner":false,"markenfarbe":"#0C4C8A","wortmarke":"DKB","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"","ziel_url":"https://www.dkb.de/","aktiv_bis":"","bonus_text":""},"tags":["Vollbank"],"flags":["aktien","einsteiger","service"],"werte":{"depotgebuehr":0,"order_500":10,"order_hinweis":"Festpreis je Order, unabhängig vom Volumen","xetra_order":"10 €","sparplan_kosten":"1,50 €","etf_sparplaene_kostenlos":200,"etf_sparplaene_gesamt":1100,"aktien_sparplaene":300,"mindestsparrate":"ab 50 €","sparplan_intervalle":["monatlich","zweimonatlich","quartalsweise"],"zinsen_guthaben":0.5,"handelsplaetze":["Xetra","alle dt. Börsen","Tradegate"],"wertpapiere":["Aktien","ETFs","Fonds","Anleihen"],"ordertypen":["Limit","Stop"],"kapest":true,"wertpapierkredit":false,"unterdepot":false,"app_ios":4.5,"app_android":4.2,"ident":"Video / eID","depotbank":"Deutsche Kreditbank AG","einlagensicherung":"gesetzl. + BdB","besonderheit":"Depot direkt am DKB-Girokonto, transparenter Festpreis."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"xtb","name":"XTB","betreiber":"XTB S.A.","position":12,"partner":false,"markenfarbe":"#D42A2A","wortmarke":"XTB","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"","ziel_url":"https://www.xtb.com/de","aktiv_bis":"","bonus_text":""},"tags":["Trading","Ausland"],"flags":["aktien","vieltrader","zinsen"],"werte":{"depotgebuehr":0,"order_500":0,"order_hinweis":"bis 100.000 € Monatsumsatz, danach 0,2 %","xetra_order":"nicht möglich","sparplan_kosten":"–","etf_sparplaene_kostenlos":0,"etf_sparplaene_gesamt":400,"aktien_sparplaene":0,"mindestsparrate":"–","sparplan_intervalle":[],"zinsen_guthaben":2,"handelsplaetze":["Auslandsbörsen (US, EU)","CFDs"],"wertpapiere":["Aktien","ETFs","CFDs"],"ordertypen":["Limit","Stop","Trailing-Stop"],"kapest":false,"wertpapierkredit":false,"unterdepot":false,"app_ios":4.4,"app_android":4.3,"ident":"Video","depotbank":"XTB S.A. (PL)","einlagensicherung":"poln. Einlagensicherung","besonderheit":"Provisionsfreier Zugang zu US-Aktien, aber ohne deutsche Steuerabführung."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"s-broker","name":"S Broker","betreiber":"Sparkassen-Finanzgruppe","position":13,"partner":false,"markenfarbe":"#E2001A","wortmarke":"S Broker","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"","ziel_url":"https://www.sbroker.de/","aktiv_bis":"","bonus_text":""},"tags":["Vollbank","Service"],"flags":["aktien","service"],"werte":{"depotgebuehr":0,"order_500":4.99,"order_hinweis":"+ 0,25 %, max. 54,99 €; Depot ab 1 Order/Quartal kostenfrei","xetra_order":"ab 4,99 €","sparplan_kosten":"2,5 %","etf_sparplaene_kostenlos":300,"etf_sparplaene_gesamt":1400,"aktien_sparplaene":200,"mindestsparrate":"ab 25 €","sparplan_intervalle":["monatlich","zweimonatlich","quartalsweise"],"zinsen_guthaben":0.75,"handelsplaetze":["Xetra","alle dt. Börsen","Tradegate","Auslandsbörsen"],"wertpapiere":["Aktien","ETFs","Fonds","Anleihen","Derivate"],"ordertypen":["Limit","Stop","Trailing-Stop","OCO"],"kapest":true,"wertpapierkredit":true,"unterdepot":true,"app_ios":4.1,"app_android":3.9,"ident":"Video / Filiale","depotbank":"Landesbank Baden-Württemberg","einlagensicherung":"Sicherungssystem der Sparkassen","besonderheit":"Anbindung an die Sparkasse inklusive Beratung vor Ort."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null},{"id":"1822direkt","name":"1822direkt","betreiber":"Frankfurter Sparkasse","position":14,"partner":false,"markenfarbe":"#005CA9","wortmarke":"1822direkt","logo":null,"logo_quelle":null,"affiliate":{"netzwerk":"","ziel_url":"https://www.1822direkt.de/","aktiv_bis":"","bonus_text":""},"tags":["Vollbank"],"flags":["aktien","service"],"werte":{"depotgebuehr":0,"order_500":4.9,"order_hinweis":"+ 0,25 %, max. 49,90 €","xetra_order":"ab 4,90 €","sparplan_kosten":"1,5 %","etf_sparplaene_kostenlos":100,"etf_sparplaene_gesamt":900,"aktien_sparplaene":150,"mindestsparrate":"ab 25 €","sparplan_intervalle":["monatlich","zweimonatlich","quartalsweise"],"zinsen_guthaben":0.5,"handelsplaetze":["Xetra","alle dt. Börsen","Tradegate"],"wertpapiere":["Aktien","ETFs","Fonds","Anleihen"],"ordertypen":["Limit","Stop"],"kapest":true,"wertpapierkredit":false,"unterdepot":false,"app_ios":3.8,"app_android":3.5,"ident":"Video / PostIdent","depotbank":"Frankfurter Sparkasse","einlagensicherung":"Sicherungssystem der Sparkassen","besonderheit":"Solides Sparkassen-Depot mit Neukundenaktionen."},"geprueft_am":"2026-08-18","quelle":"Preis- und Leistungsverzeichnis, Stand 08/2026","note_override":null}]};</script>
+<script>/* BörsenNews Depotvergleich – erzeugt von widget/build.js, nicht direkt bearbeiten. */
+/* BörsenNews Depotvergleich – Renderer.
+   Wird sowohl im Build (Node, erzeugt das HTML-Fragment) als auch im Browser
+   (Filter, Sortierung, Matrix) verwendet. Bewusst ohne Abhängigkeiten und in
+   ES5-Syntax, damit weder Bundler noch Transpiler nötig sind. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) { module.exports = factory(); }
+  else { root.BNVRender = factory(); }
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ---------------------------------------------------------- Hilfsfunktionen */
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function zahl(n, dez) {
+    var s = Math.abs(n).toFixed(dez == null ? 0 : dez).replace('.', ',');
+    var teile = s.split(',');
+    teile[0] = teile[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (n < 0 ? '-' : '') + teile.join(',');
+  }
+
+  function istLeer(v) {
+    return v == null || v === '' || (Array.isArray(v) && !v.length);
+  }
+
+  /* Formatiert einen Wert anhand des Kriterien-Typs. */
+  function formatiere(wert, krit) {
+    if (istLeer(wert)) return 'k. A.';
+    switch (krit.typ) {
+      case 'waehrung':
+        return (wert % 1 === 0 ? zahl(wert) : zahl(wert, 2)) + ' €';
+      case 'prozent':
+        return wert === 0 ? '–' : zahl(wert, 2) + ' %';
+      case 'zahl':
+        return wert === 0 ? '–' : zahl(wert);
+      case 'note5':
+        return zahl(wert, 1);
+      case 'ja_nein':
+        return wert
+          ? '<span class="bnv-ja" role="img" aria-label="ja">✓</span>'
+          : '<span class="bnv-nein" role="img" aria-label="nein">✕</span>';
+      case 'liste':
+        return esc(wert.join(', '));
+      default:
+        return esc(wert);
+    }
+  }
+
+  /* --------------------------------------------------------------- Bewertung */
+
+  /* Rohwert eines Kriteriums als Zahl – Grundlage der gewichteten Testnote. */
+  function messwert(anbieter, krit) {
+    var v = anbieter.werte[krit.id];
+    if (istLeer(v)) return null;
+    if (krit.typ === 'ja_nein') return v ? 1 : 0;
+    if (krit.typ === 'liste') return v.length;
+    if (typeof v === 'number') return v;
+    return null;
+  }
+
+  /* Berechnet die Testnote (1–5) aus den gewichteten Kriterien.
+     Jedes Kriterium wird über das Anbieterfeld normiert, Richtung steuert `besser`. */
+  function berechneNoten(anbieterListe, kriterien, einstellungen) {
+    var skala = (einstellungen && einstellungen.note_skala) || { min: 1, max: 5 };
+    var stufen = (einstellungen && einstellungen.note_stufen) ||
+      [{ ab: 4.4, label: 'Sehr gut' }, { ab: 3.5, label: 'Gut' },
+       { ab: 2.5, label: 'Befriedigend' }, { ab: 0, label: 'Ausreichend' }];
+    var bewertet = kriterien.filter(function (k) {
+      return k.gewicht > 0 && k.typ !== 'text';
+    });
+    var spannen = {};
+    bewertet.forEach(function (k) {
+      var werte = [];
+      anbieterListe.forEach(function (a) {
+        var m = messwert(a, k);
+        if (m !== null) werte.push(m);
+      });
+      spannen[k.id] = { min: Math.min.apply(null, werte), max: Math.max.apply(null, werte) };
+    });
+
+    anbieterListe.forEach(function (a) {
+      var summe = 0, gewichte = 0;
+      bewertet.forEach(function (k) {
+        var m = messwert(a, k);
+        if (m === null) return;                    // fehlender Wert zählt nicht mit
+        var s = spannen[k.id], anteil;
+        if (s.max === s.min) anteil = 1;           // alle gleich → niemand im Vorteil
+        else anteil = (m - s.min) / (s.max - s.min);
+        if (k.besser === 'niedrig') anteil = 1 - anteil;
+        summe += anteil * k.gewicht;
+        gewichte += k.gewicht;
+      });
+      var note = gewichte ? skala.min + (skala.max - skala.min) * (summe / gewichte) : null;
+      a.note_berechnet = Math.round(note * 10) / 10;
+      a.note = a.note_override != null ? a.note_override : a.note_berechnet;
+      a.note_label = 'Ausreichend';
+      for (var s = 0; s < stufen.length; s++) {
+        if (a.note >= stufen[s].ab) { a.note_label = stufen[s].label; break; }
+      }
+    });
+    return anbieterListe;
+  }
+
+  /* ------------------------------------------------------------ Datenaufbau */
+
+  function baueModell(roh) {
+    var kriterien = roh.kriterien.slice();
+    var anbieter = berechneNoten(roh.anbieter.slice(), kriterien, roh.einstellungen);
+    var index = {};
+    kriterien.forEach(function (k) { index[k.id] = k; });
+    return {
+      kriterien: kriterien,
+      kritIndex: index,
+      anbieter: anbieter,
+      einstellungen: roh.einstellungen
+    };
+  }
+
+  function kriterienFuer(modell, ansicht) {
+    return modell.kriterien.filter(function (k) {
+      return k.anzeigen_in.indexOf(ansicht) !== -1;
+    });
+  }
+
+  function sortiere(liste, sortId, modell) {
+    var arr = liste.slice();
+    if (sortId === 'empfehlung') {
+      arr.sort(function (a, b) { return a.position - b.position; });
+    } else if (sortId === 'note') {
+      arr.sort(function (a, b) { return b.note - a.note || a.position - b.position; });
+    } else {
+      var k = modell.kritIndex[sortId];
+      arr.sort(function (a, b) {
+        var av = messwert(a, k), bv = messwert(b, k);
+        if (av === null) return 1;
+        if (bv === null) return -1;
+        var d = k && k.besser === 'niedrig' ? av - bv : bv - av;
+        return d || a.position - b.position;
+      });
+    }
+    return arr;
+  }
+
+  function filtere(liste, filterId, nurIds) {
+    var arr = liste;
+    if (nurIds && nurIds.length) {
+      arr = arr.filter(function (a) { return nurIds.indexOf(a.id) !== -1; });
+    }
+    if (filterId && filterId !== 'alle') {
+      arr = arr.filter(function (a) { return (a.flags || []).indexOf(filterId) !== -1; });
+    }
+    return arr;
+  }
+
+  /* --------------------------------------------------------------- Bausteine */
+
+  function angebotsLink(anbieter, modell, ansicht, rang, klasse, text) {
+    var e = modell.einstellungen;
+    var url = e.redirect_basis + '/' + anbieter.id +
+      '?pos=' + rang + '&view=' + encodeURIComponent(ansicht) +
+      '&seite=' + encodeURIComponent(e.seiten_kennung);
+    return '<a class="' + klasse + '" href="' + esc(url) + '"' +
+      ' target="_blank" rel="sponsored nofollow noopener">' + esc(text) + '</a>';
+  }
+
+  function markenkachel(a, klein) {
+    var inner;
+    if (a.logo) {
+      inner = '<img src="' + esc(a.logo) + '" alt="Logo ' + esc(a.name) + '" loading="lazy">';
+    } else {
+      var w = a.wortmarke || a.name;
+      var umbruch = w.length > 11 && w.indexOf(' ') !== -1;
+      var html = umbruch ? esc(w).replace(/ (?=[^ ]*$)/, '<br>') : esc(w);
+      var basis = umbruch ? 12 : w.length > 10 ? 11.5 : w.length > 7 ? 13 : 15;
+      var groesse = klein ? basis * 0.82 : basis;
+      inner = '<span class="bnv-wortmarke" style="color:' + esc(a.markenfarbe) +
+        ';font-size:' + groesse.toFixed(1) + 'px">' + html + '</span>';
+    }
+    return '<span class="bnv-marke' + (klein ? ' bnv-marke--klein' : '') + '" role="img" aria-label="' +
+      esc(a.name) + '">' + inner + '</span>';
+  }
+
+  function notenblock(a) {
+    var balken = '';
+    for (var i = 1; i <= 5; i++) {
+      var d = a.note - i;
+      balken += '<i class="' + (d >= 0 ? 'bnv-voll' : d >= -0.5 ? 'bnv-halb' : '') + '"></i>';
+    }
+    return '<span class="bnv-note">' +
+      '<span class="bnv-balken" aria-hidden="true">' + balken + '</span>' +
+      '<b>' + zahl(a.note, 1) + '</b><span class="bnv-note-text">' + esc(a.note_label) + '</span>' +
+      '<span class="bnv-sr">von 5 Punkten</span></span>';
+  }
+
+  function anzeigeKennung(a) {
+    return a.partner ? '<span class="bnv-anzeige" title="Partnerangebot">Anzeige</span>' : '';
+  }
+
+  function kennzahl(a, krit) {
+    var notiz = krit.notiz_feld ? a.werte[krit.notiz_feld] : null;
+    return '<span class="bnv-kennzahl"><b>' + formatiere(a.werte[krit.id], krit) + '</b>' +
+      '<small>' + esc(notiz || krit.kurzlabel || krit.label) + '</small></span>';
+  }
+
+  /* ------------------------------------------------------------------ Karten */
+
+  function karte(a, modell, rang) {
+    var kk = kriterienFuer(modell, 'karte');
+    var erster = rang === 1;
+    var zeilen = kk.map(function (k) {
+      return '<div class="bnv-kv"><dt>' + esc(k.kurzlabel || k.label) + '</dt>' +
+        '<dd>' + formatiere(a.werte[k.id], k) + '</dd></div>';
+    }).join('');
+    var marken = (a.affiliate && a.affiliate.bonus_text
+      ? '<span class="bnv-tag bnv-tag--bonus">' + esc(a.affiliate.bonus_text) + '</span>' : '') +
+      (a.tags || []).map(function (t) {
+        return '<span class="bnv-tag">' + esc(t) + '</span>';
+      }).join('');
+
+    return '<article class="bnv-karte' + (erster ? ' bnv-karte--erster' : '') + '">' +
+      (erster ? '<span class="bnv-band">Testsieger · Platz 1</span>' : '') +
+      '<div class="bnv-karte-kopf">' + markenkachel(a) +
+        '<span class="bnv-karte-titel"><span class="bnv-titelzeile"><b>' + esc(a.name) + '</b>' +
+        anzeigeKennung(a) + '</span>' +
+        '<small>' + esc(a.betreiber) + '</small></span>' +
+        '<span class="bnv-rang" aria-hidden="true">' + rang + '</span></div>' +
+      notenblock(a) +
+      '<p class="bnv-usp">' + esc(a.werte.besonderheit || '') + '</p>' +
+      '<dl class="bnv-kvliste">' + zeilen + '</dl>' +
+      '<div class="bnv-tags">' + marken + '</div>' +
+      '<div class="bnv-karte-fuss">' +
+        angebotsLink(a, modell, 'karte', rang, 'bnv-cta', 'Zum Angebot*') +
+        '<small>Depoteröffnung auf der Anbieter-Website</small></div>' +
+      '</article>';
+  }
+
+  /* ------------------------------------------------------------------- Liste */
+
+  function detailBlock(a, modell) {
+    var gruppen = modell.einstellungen.gruppen;
+    var kk = kriterienFuer(modell, 'detail');
+    return '<div class="bnv-detail-raster">' + gruppen.map(function (g) {
+      var zeilen = kk.filter(function (k) { return k.gruppe === g.id; }).map(function (k) {
+        var wert = formatiere(a.werte[k.id], k);
+        var lang = String(a.werte[k.id] || '').length > 32 || (k.typ === 'liste' && wert.length > 32);
+        return '<div class="bnv-zeile' + (lang ? ' bnv-zeile--lang' : '') + '">' +
+          '<span>' + esc(k.label) + '</span><span>' + wert + '</span></div>';
+      }).join('');
+      if (!zeilen) return '';
+      return '<div class="bnv-detail-gruppe"><h4>' + esc(g.label) + '</h4>' + zeilen + '</div>';
+    }).join('') + '</div>' +
+    '<p class="bnv-quelle">Geprüft am ' + esc(datum(a.geprueft_am)) + ' · ' + esc(a.quelle || '') + '</p>';
+  }
+
+  function datum(iso) {
+    if (!iso) return '–';
+    var t = String(iso).split('-');
+    return t.length === 3 ? t[2] + '.' + t[1] + '.' + t[0] : iso;
+  }
+
+  function listenZeile(a, modell, rang, vergleich) {
+    var kk = kriterienFuer(modell, 'liste');
+    var gewaehlt = vergleich.indexOf(a.id) !== -1;
+    return '<article class="bnv-eintrag' + (rang === 1 ? ' bnv-eintrag--top' : '') + '" data-anbieter="' + esc(a.id) + '">' +
+      '<div class="bnv-reihe">' +
+        '<span class="bnv-nr" aria-hidden="true">' + rang + '</span>' +
+        '<div class="bnv-name">' + markenkachel(a) +
+          '<span><span class="bnv-titelzeile"><b>' + esc(a.name) + '</b>' + anzeigeKennung(a) + '</span>' +
+          '<small>' + esc(a.betreiber) + '</small>' + notenblock(a) + '</span></div>' +
+        '<div class="bnv-kennzahlen">' + kk.map(function (k) { return kennzahl(a, k); }).join('') + '</div>' +
+        '<div class="bnv-aktion">' +
+          angebotsLink(a, modell, 'liste', rang, 'bnv-cta bnv-cta--klein', 'Zum Angebot*') +
+          '<label class="bnv-vergleich bnv-jsonly">' +
+            '<input type="checkbox" data-bnv-vergleich value="' + esc(a.id) + '"' + (gewaehlt ? ' checked' : '') + '>' +
+            'Vergleichen</label>' +
+        '</div>' +
+      '</div>' +
+      '<details class="bnv-detail"><summary>Alle Details zu ' + esc(a.name) + '</summary>' +
+        detailBlock(a, modell) + '</details>' +
+      '</article>';
+  }
+
+  /* ------------------------------------------------------------------ Matrix */
+
+  function matrix(modell, ids, ansicht) {
+    var auswahl = ids.map(function (id) {
+      return modell.anbieter.filter(function (a) { return a.id === id; })[0];
+    }).filter(Boolean);
+    if (!auswahl.length) return '<p class="bnv-leer">Bitte mindestens einen Anbieter auswählen.</p>';
+
+    var kk = kriterienFuer(modell, 'matrix');
+    var kopf = '<thead><tr><th scope="col">Kriterium</th>' + auswahl.map(function (a, i) {
+      var top = a.position === 1;
+      return '<th scope="col"' + (top ? ' class="bnv-spalte-top"' : '') + '>' +
+        '<span class="bnv-mkopf">' + markenkachel(a, true) +
+        '<b>' + esc(a.name) + '</b>' + (top ? '<span class="bnv-tag bnv-tag--bonus">Platz 1</span>' : '') +
+        angebotsLink(a, modell, 'matrix', i + 1, 'bnv-cta bnv-cta--klein', 'Zum Angebot*') +
+        '</span></th>';
+    }).join('') + '</tr></thead>';
+
+    var koerper = '<tbody>' +
+      '<tr><th scope="row">Testnote</th>' + auswahl.map(function (a) {
+        return '<td' + (a.position === 1 ? ' class="bnv-spalte-top"' : '') + '><b>' + zahl(a.note, 1) +
+          '</b> ' + esc(a.note_label) + '</td>';
+      }).join('') + '</tr>' +
+      kk.map(function (k) {
+        return '<tr><th scope="row">' + esc(k.label) +
+          (k.hinweis ? '<span class="bnv-info" title="' + esc(k.hinweis) + '">?</span>' : '') + '</th>' +
+          auswahl.map(function (a) {
+            var notiz = k.notiz_feld ? a.werte[k.notiz_feld] : null;
+            return '<td' + (a.position === 1 ? ' class="bnv-spalte-top"' : '') + '>' +
+              formatiere(a.werte[k.id], k) +
+              (notiz ? '<small>' + esc(notiz) + '</small>' : '') + '</td>';
+          }).join('') + '</tr>';
+      }).join('') + '</tbody>';
+
+    return '<div class="bnv-matrix-rahmen"><table class="bnv-matrix">' + kopf + koerper + '</table></div>' +
+      '<p class="bnv-fussnote">Alle Angaben ohne Gewähr. Fremdkosten der Handelsplätze und ' +
+      'Fremdwährungsgebühren sind nicht enthalten.</p>';
+  }
+
+  /* ---------------------------------------------------------------- Steuerung */
+
+  function steuerung(modell, zustand) {
+    var e = modell.einstellungen;
+    var chips = e.filter.map(function (f) {
+      return '<button type="button" class="bnv-chip" data-bnv-filter="' + esc(f.id) + '" aria-pressed="' +
+        (zustand.filter === f.id) + '">' + esc(f.label) + '</button>';
+    }).join('');
+    var optionen = e.sortierungen.map(function (s) {
+      return '<option value="' + esc(s.id) + '"' + (zustand.sort === s.id ? ' selected' : '') + '>' +
+        esc(s.label) + '</option>';
+    }).join('');
+    return '<div class="bnv-steuerung bnv-jsonly">' +
+      '<div class="bnv-chips" role="group" aria-label="Anbieter filtern">' + chips + '</div>' +
+      '<div class="bnv-steuerung-rechts">' +
+        '<label class="bnv-sort"><span>Sortierung</span>' +
+        '<select data-bnv-sort>' + optionen + '</select></label>' +
+        '<div class="bnv-umschalter" role="tablist" aria-label="Ansicht">' +
+          '<button type="button" role="tab" data-bnv-view="voll" aria-selected="' + (zustand.view !== 'matrix') + '">Übersicht</button>' +
+          '<button type="button" role="tab" data-bnv-view="matrix" aria-selected="' + (zustand.view === 'matrix') + '">Detailvergleich</button>' +
+        '</div>' +
+      '</div></div>';
+  }
+
+  function vergleichsLeiste(modell, zustand) {
+    if (zustand.view === 'matrix') return '';
+    var chips = zustand.vergleich.map(function (id) {
+      var a = modell.anbieter.filter(function (x) { return x.id === id; })[0];
+      if (!a) return '';
+      return '<span class="bnv-wahl">' + markenkachel(a, true) + esc(a.name) +
+        '<button type="button" data-bnv-entfernen="' + esc(id) + '" aria-label="' + esc(a.name) +
+        ' aus dem Vergleich entfernen">×</button></span>';
+    }).join('');
+    return '<div class="bnv-leiste bnv-jsonly' + (zustand.vergleich.length ? ' bnv-leiste--aktiv' : '') + '">' +
+      '<strong>Vergleichen:</strong><div class="bnv-wahlliste">' + chips + '</div>' +
+      '<button type="button" class="bnv-cta bnv-cta--klein" data-bnv-view="matrix">Detailvergleich öffnen</button>' +
+      '</div>';
+  }
+
+  /* ------------------------------------------------------------------- Wurzel */
+
+  function standardZustand(modell, optionen) {
+    var e = modell.einstellungen;
+    return {
+      view: optionen.view || 'voll',
+      filter: optionen.filter || 'alle',
+      sort: optionen.sort || e.standard_sortierung,
+      nurIds: optionen.anbieter || [],
+      vergleich: (optionen.anbieter && optionen.anbieter.length
+        ? optionen.anbieter
+        : modell.anbieter.slice()
+            .sort(function (a, b) { return a.position - b.position; })
+            .slice(0, e.max_vergleich)
+            .map(function (a) { return a.id; })).slice(0, e.max_vergleich)
+    };
+  }
+
+  function render(modell, zustand) {
+    var e = modell.einstellungen;
+    var liste = sortiere(filtere(modell.anbieter, zustand.filter, zustand.nurIds), zustand.sort, modell);
+    var sortLabel = (e.sortierungen.filter(function (s) { return s.id === zustand.sort; })[0] || {}).label || '';
+    var teile = [];
+
+    teile.push(steuerung(modell, zustand));
+
+    if (zustand.view === 'matrix') {
+      teile.push('<p class="bnv-ergebniszeile">Direktvergleich von <b>' + zustand.vergleich.length +
+        '</b> Anbietern – Auswahl über die Übersicht, maximal ' + e.max_vergleich + ' gleichzeitig.</p>');
+      teile.push(matrix(modell, zustand.vergleich, 'matrix'));
+    } else {
+      teile.push('<p class="bnv-ergebniszeile"><b>' + liste.length + ' Depots</b> gefunden · sortiert nach ' +
+        esc(sortLabel) + ' · Konditionen vom ' + esc(datum(e.stand)) + '</p>');
+
+      if (!liste.length) {
+        teile.push('<p class="bnv-leer">Für diese Auswahl gibt es kein passendes Depot. ' +
+          'Filter zurücksetzen und erneut versuchen.</p>');
+      } else {
+        var top = liste.slice(0, 3);
+        teile.push('<div class="bnv-karten">' + top.map(function (a, i) {
+          return karte(a, modell, i + 1);
+        }).join('') + '</div>');
+
+        if (zustand.view !== 'top3') {
+          var kk = kriterienFuer(modell, 'liste');
+          teile.push('<div class="bnv-tabellenkopf" aria-hidden="true"><span>Anbieter</span>' +
+            kk.map(function (k) { return '<span>' + esc(k.kurzlabel || k.label) + '</span>'; }).join('') +
+            '<span></span></div>');
+          teile.push('<div class="bnv-liste">' + liste.map(function (a, i) {
+            return listenZeile(a, modell, i + 1, zustand.vergleich);
+          }).join('') + '</div>');
+        }
+      }
+    }
+
+    teile.push('<p class="bnv-werbehinweis"><b>Werbehinweis:</b> ' + esc(e.werbehinweis) + '</p>');
+    teile.push(vergleichsLeiste(modell, zustand));
+    return teile.join('\n');
+  }
+
+  return {
+    esc: esc, zahl: zahl, datum: datum, formatiere: formatiere,
+    baueModell: baueModell, berechneNoten: berechneNoten,
+    sortiere: sortiere, filtere: filtere,
+    standardZustand: standardZustand, render: render, matrix: matrix
+  };
+}));
+
+/* BörsenNews Depotvergleich – Browser-Teil.
+   Findet alle Container, hängt sich an das serverseitig gelieferte Markup und
+   übernimmt Filter, Sortierung, Vergleichsauswahl und Matrix. Ohne dieses Skript
+   bleibt die vollständige Liste bedienbar – nur die Steuerung fehlt. */
+(function () {
+  'use strict';
+
+  var R = window.BNVRender;
+  if (!R) return;
+
+  var daten = null;      // Rohdaten vom CDN
+  var laedt = null;      // laufender Ladevorgang
+  var container = [];    // alle Instanzen auf der Seite
+
+  function datenUrl() {
+    if (window.BNV_KONFIG && window.BNV_KONFIG.datenUrl) return window.BNV_KONFIG.datenUrl;
+    var s = document.currentScript || (function () {
+      var alle = document.getElementsByTagName('script');
+      for (var i = alle.length - 1; i >= 0; i--) {
+        if (/depotvergleich(\.\w+)?\.js/.test(alle[i].src)) return alle[i];
+      }
+      return null;
+    }());
+    if (s && s.src) return s.src.replace(/[^/]+$/, 'depots.json');
+    return 'depots.json';
+  }
+
+  var URL_DATEN = datenUrl();
+
+  function hole(fertig) {
+    if (daten) return fertig(daten);
+    /* Liefert die Seite die Daten bereits inline mit, entfällt der Netzabruf. */
+    if (window.BNV_DATEN) { daten = window.BNV_DATEN; return fertig(daten); }
+    if (!laedt) {
+      laedt = fetch(URL_DATEN, { credentials: 'omit' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        });
+    }
+    laedt.then(function (d) {
+      daten = d;
+      fertig(daten);
+    })['catch'](function (e) {
+      if (window.console) console.warn('[Depotvergleich] Daten nicht ladbar:', e);
+      container.forEach(function (i) {
+        if (i.wurzel.getAttribute('data-bnv-ssr') !== 'ja') {
+          i.wurzel.innerHTML = '<p class="bnv-leer">Der Depotvergleich kann gerade nicht geladen werden. ' +
+            'Bitte die Seite neu laden.</p>';
+        }
+      });
+    });
+  }
+
+  function attribute(el) {
+    var anbieter = (el.getAttribute('data-anbieter') || '').split(',')
+      .map(function (s) { return s.trim(); }).filter(Boolean);
+    return {
+      view: el.getAttribute('data-view') || 'voll',
+      filter: el.getAttribute('data-filter') || 'alle',
+      sort: el.getAttribute('data-sort') || null,
+      anbieter: anbieter
+    };
+  }
+
+  function zeichne(inst) {
+    inst.wurzel.innerHTML = R.render(inst.modell, inst.zustand);
+    inst.wurzel.setAttribute('data-bnv-ssr', 'nein');
+  }
+
+  /* Ereignisse werden delegiert – das überlebt jedes Neuzeichnen. */
+  function binde(inst) {
+    var wurzel = inst.wurzel;
+
+    wurzel.addEventListener('click', function (ev) {
+      var ziel = ev.target.closest('[data-bnv-filter],[data-bnv-view],[data-bnv-entfernen]');
+      if (!ziel || !wurzel.contains(ziel)) return;
+
+      var filter = ziel.getAttribute('data-bnv-filter');
+      var view = ziel.getAttribute('data-bnv-view');
+      var weg = ziel.getAttribute('data-bnv-entfernen');
+
+      mitModell(inst, function () {
+        if (filter) inst.zustand.filter = filter;
+        if (view) inst.zustand.view = view;
+        if (weg) {
+          inst.zustand.vergleich = inst.zustand.vergleich.filter(function (id) { return id !== weg; });
+        }
+        zeichne(inst);
+        if (view === 'matrix') wurzel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    wurzel.addEventListener('change', function (ev) {
+      var el = ev.target;
+
+      if (el.hasAttribute && el.hasAttribute('data-bnv-sort')) {
+        var wert = el.value;
+        return mitModell(inst, function () {
+          inst.zustand.sort = wert;
+          zeichne(inst);
+        });
+      }
+
+      if (el.hasAttribute && el.hasAttribute('data-bnv-vergleich')) {
+        var id = el.value, max = inst.modell.einstellungen.max_vergleich;
+        return mitModell(inst, function () {
+          if (el.checked) {
+            if (inst.zustand.vergleich.length >= max) {
+              el.checked = false;
+              hinweis(wurzel, 'Maximal ' + max + ' Anbieter im Detailvergleich – bitte zuerst einen entfernen.');
+              return;
+            }
+            inst.zustand.vergleich = inst.zustand.vergleich.concat([id]);
+          } else {
+            inst.zustand.vergleich = inst.zustand.vergleich.filter(function (x) { return x !== id; });
+          }
+          zeichne(inst);
+        });
+      }
+    });
+  }
+
+  function hinweis(wurzel, text) {
+    var vorhanden = wurzel.querySelector('.bnv-hinweis');
+    if (vorhanden) vorhanden.parentNode.removeChild(vorhanden);
+    var p = document.createElement('p');
+    p.className = 'bnv-hinweis';
+    p.setAttribute('role', 'status');
+    p.textContent = text;
+    wurzel.appendChild(p);
+    setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 5000);
+  }
+
+  /* Führt eine Aktion aus, sobald das Datenmodell bereitsteht. */
+  function mitModell(inst, aktion) {
+    if (inst.modell) return aktion();
+    hole(function (d) {
+      inst.modell = R.baueModell(d);
+      var opt = attribute(inst.wurzel);
+      inst.zustand = R.standardZustand(inst.modell, opt);
+      aktion();
+    });
+  }
+
+  function start() {
+    var knoten = document.querySelectorAll('[data-bn-depotvergleich]');
+    if (!knoten.length) return;
+
+    Array.prototype.forEach.call(knoten, function (wurzel) {
+      wurzel.classList.add('bnv', 'bnv--js');
+      var inst = { wurzel: wurzel, modell: null, zustand: null };
+      container.push(inst);
+      binde(inst);
+
+      /* Kam das Markup schon fertig vom Server, bleibt es stehen –
+         gerendert wird erst bei der ersten Interaktion. */
+      if (wurzel.getAttribute('data-bnv-ssr') === 'ja') {
+        hole(function (d) {
+          inst.modell = R.baueModell(d);
+          inst.zustand = R.standardZustand(inst.modell, attribute(wurzel));
+        });
+      } else {
+        mitModell(inst, function () { zeichne(inst); });
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+}());
+</script>
+</body>
+</html>

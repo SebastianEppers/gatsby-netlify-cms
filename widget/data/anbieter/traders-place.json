@@ -1,0 +1,74 @@
+{
+  "id": "traders-place",
+  "name": "Traders Place",
+  "betreiber": "Traders Place GmbH & Co. KGaA",
+  "position": 4,
+  "partner": false,
+  "markenfarbe": "#0B7285",
+  "wortmarke": "Traders Place",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "",
+    "ziel_url": "https://tradersplace.de/",
+    "aktiv_bis": "",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Trading"
+  ],
+  "flags": [
+    "sparplan",
+    "aktien",
+    "vieltrader",
+    "zinsen"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 0,
+    "order_hinweis": "ab 500 € Ordervolumen, sonst 1 €",
+    "xetra_order": "4,90 €",
+    "sparplan_kosten": "0 €",
+    "etf_sparplaene_kostenlos": 900,
+    "etf_sparplaene_gesamt": 1900,
+    "aktien_sparplaene": 1200,
+    "mindestsparrate": "ab 1 €",
+    "sparplan_intervalle": [
+      "wöchentlich",
+      "monatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 2.4,
+    "handelsplaetze": [
+      "gettex",
+      "LS Exchange",
+      "Xetra",
+      "Tradegate"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Fonds",
+      "Anleihen",
+      "Derivate"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop",
+      "Trailing-Stop",
+      "OCO"
+    ],
+    "kapest": true,
+    "wertpapierkredit": false,
+    "unterdepot": true,
+    "app_ios": 4.5,
+    "app_android": 4.2,
+    "ident": "Video / eID",
+    "depotbank": "Baader Bank AG",
+    "einlagensicherung": "gesetzl. + EdB",
+    "besonderheit": "Viele Handelsplätze bei Neobroker-Preisen."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

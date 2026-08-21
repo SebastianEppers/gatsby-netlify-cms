@@ -1,0 +1,69 @@
+{
+  "id": "finanzen-net-zero",
+  "name": "finanzen.net zero",
+  "betreiber": "finanzen.net zero GmbH",
+  "position": 5,
+  "partner": false,
+  "markenfarbe": "#10305B",
+  "wortmarke": "finanzen.net zero",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "",
+    "ziel_url": "https://zero.finanzen.net/",
+    "aktiv_bis": "",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Einsteiger"
+  ],
+  "flags": [
+    "sparplan",
+    "aktien",
+    "einsteiger",
+    "krypto"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 0,
+    "order_hinweis": "ab 500 € Ordervolumen, sonst 1 €",
+    "xetra_order": "nicht möglich",
+    "sparplan_kosten": "0 €",
+    "etf_sparplaene_kostenlos": 1300,
+    "etf_sparplaene_gesamt": 1300,
+    "aktien_sparplaene": 900,
+    "mindestsparrate": "ab 1 €",
+    "sparplan_intervalle": [
+      "monatlich",
+      "zweimonatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 1.75,
+    "handelsplaetze": [
+      "gettex"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Fonds",
+      "Derivate",
+      "Krypto"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop"
+    ],
+    "kapest": true,
+    "wertpapierkredit": false,
+    "unterdepot": false,
+    "app_ios": 4.5,
+    "app_android": 4.0,
+    "ident": "Video",
+    "depotbank": "Baader Bank AG",
+    "einlagensicherung": "gesetzl. + EdB",
+    "besonderheit": "Kostenloser Handel ab 500 €, eng verzahnt mit dem Finanzportal."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

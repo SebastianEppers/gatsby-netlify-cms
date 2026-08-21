@@ -101,6 +101,12 @@ Unternehmen. Die Verwendung in einem redaktionellen Vergleich ist als nennende V
 Zwecke ein – bei Partner-/Affiliate-Einbindung liefern die Anbieter das Material in der Regel
 direkt über das Partnerprogramm mit.
 
+## Umsetzung
+
+Das Modul ist unter `widget/` umgesetzt – Datenmodell, Renderer, Build, CMS-Formulare und
+Affiliate-Weiterleitung. Details in `widget/README.md`, Vorschau über
+`node widget/build.js` und dann `widget/dist/index.html`.
+
 ## Offene Punkte vor Umsetzung
 
 - Alle Konditionen sind **Platzhalter** und müssen aus der Redaktions-/Partnerdatenbank kommen

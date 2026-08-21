@@ -1,0 +1,74 @@
+{
+  "id": "flatex",
+  "name": "flatex",
+  "betreiber": "flatexDEGIRO Bank AG",
+  "position": 9,
+  "partner": false,
+  "markenfarbe": "#2E8B2A",
+  "wortmarke": "flatex",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "",
+    "ziel_url": "https://www.flatex.de/",
+    "aktiv_bis": "",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Trading"
+  ],
+  "flags": [
+    "aktien",
+    "vieltrader"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 5.9,
+    "order_hinweis": "zzgl. Handelsplatzentgelt",
+    "xetra_order": "5,90 € + Entgelt",
+    "sparplan_kosten": "0 €",
+    "etf_sparplaene_kostenlos": 600,
+    "etf_sparplaene_gesamt": 1500,
+    "aktien_sparplaene": 400,
+    "mindestsparrate": "ab 25 €",
+    "sparplan_intervalle": [
+      "monatlich",
+      "zweimonatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 1.5,
+    "handelsplaetze": [
+      "Xetra",
+      "Tradegate",
+      "gettex",
+      "Auslandsbörsen",
+      "Futures"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Fonds",
+      "Anleihen",
+      "Derivate",
+      "Futures"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop",
+      "Trailing-Stop",
+      "OCO"
+    ],
+    "kapest": true,
+    "wertpapierkredit": true,
+    "unterdepot": false,
+    "app_ios": 3.9,
+    "app_android": 3.6,
+    "ident": "Video / PostIdent",
+    "depotbank": "flatexDEGIRO Bank AG",
+    "einlagensicherung": "gesetzl. + EdB",
+    "besonderheit": "Festpreismodell auch bei großen Ordervolumina."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

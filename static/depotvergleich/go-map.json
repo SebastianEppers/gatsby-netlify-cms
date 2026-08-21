@@ -1,0 +1,86 @@
+{
+  "smartbroker-plus": {
+    "name": "Smartbroker+",
+    "ziel": "https://www.smartbroker.de/",
+    "aktiv_bis": "2026-12-31",
+    "netzwerk": "direkt"
+  },
+  "scalable-capital": {
+    "name": "Scalable Capital",
+    "ziel": "https://de.scalable.capital/",
+    "aktiv_bis": "2026-12-31",
+    "netzwerk": "financeads"
+  },
+  "trade-republic": {
+    "name": "Trade Republic",
+    "ziel": "https://www.traderepublic.com/",
+    "aktiv_bis": "2026-12-31",
+    "netzwerk": "financeads"
+  },
+  "traders-place": {
+    "name": "Traders Place",
+    "ziel": "https://tradersplace.de/",
+    "aktiv_bis": "",
+    "netzwerk": ""
+  },
+  "finanzen-net-zero": {
+    "name": "finanzen.net zero",
+    "ziel": "https://zero.finanzen.net/",
+    "aktiv_bis": "",
+    "netzwerk": ""
+  },
+  "comdirect": {
+    "name": "comdirect",
+    "ziel": "https://www.comdirect.de/",
+    "aktiv_bis": "2026-12-31",
+    "netzwerk": "financeads"
+  },
+  "ing": {
+    "name": "ING",
+    "ziel": "https://www.ing.de/",
+    "aktiv_bis": "2026-12-31",
+    "netzwerk": "financeads"
+  },
+  "consorsbank": {
+    "name": "Consorsbank",
+    "ziel": "https://www.consorsbank.de/",
+    "aktiv_bis": "",
+    "netzwerk": ""
+  },
+  "flatex": {
+    "name": "flatex",
+    "ziel": "https://www.flatex.de/",
+    "aktiv_bis": "",
+    "netzwerk": ""
+  },
+  "justtrade": {
+    "name": "justTRADE",
+    "ziel": "https://www.justtrade.com/",
+    "aktiv_bis": "",
+    "netzwerk": ""
+  },
+  "dkb": {
+    "name": "DKB",
+    "ziel": "https://www.dkb.de/",
+    "aktiv_bis": "",
+    "netzwerk": ""
+  },
+  "xtb": {
+    "name": "XTB",
+    "ziel": "https://www.xtb.com/de",
+    "aktiv_bis": "",
+    "netzwerk": ""
+  },
+  "s-broker": {
+    "name": "S Broker",
+    "ziel": "https://www.sbroker.de/",
+    "aktiv_bis": "",
+    "netzwerk": ""
+  },
+  "1822direkt": {
+    "name": "1822direkt",
+    "ziel": "https://www.1822direkt.de/",
+    "aktiv_bis": "",
+    "netzwerk": ""
+  }
+}

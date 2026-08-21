@@ -1,0 +1,73 @@
+{
+  "id": "s-broker",
+  "name": "S Broker",
+  "betreiber": "Sparkassen-Finanzgruppe",
+  "position": 13,
+  "partner": false,
+  "markenfarbe": "#E2001A",
+  "wortmarke": "S Broker",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "",
+    "ziel_url": "https://www.sbroker.de/",
+    "aktiv_bis": "",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Vollbank",
+    "Service"
+  ],
+  "flags": [
+    "aktien",
+    "service"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 4.99,
+    "order_hinweis": "+ 0,25 %, max. 54,99 €; Depot ab 1 Order/Quartal kostenfrei",
+    "xetra_order": "ab 4,99 €",
+    "sparplan_kosten": "2,5 %",
+    "etf_sparplaene_kostenlos": 300,
+    "etf_sparplaene_gesamt": 1400,
+    "aktien_sparplaene": 200,
+    "mindestsparrate": "ab 25 €",
+    "sparplan_intervalle": [
+      "monatlich",
+      "zweimonatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 0.75,
+    "handelsplaetze": [
+      "Xetra",
+      "alle dt. Börsen",
+      "Tradegate",
+      "Auslandsbörsen"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Fonds",
+      "Anleihen",
+      "Derivate"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop",
+      "Trailing-Stop",
+      "OCO"
+    ],
+    "kapest": true,
+    "wertpapierkredit": true,
+    "unterdepot": true,
+    "app_ios": 4.1,
+    "app_android": 3.9,
+    "ident": "Video / Filiale",
+    "depotbank": "Landesbank Baden-Württemberg",
+    "einlagensicherung": "Sicherungssystem der Sparkassen",
+    "besonderheit": "Anbindung an die Sparkasse inklusive Beratung vor Ort."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

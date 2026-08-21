@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depotvergleich – Vorschau der Einbindung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="depotvergleich.css">
+<style>
+  /* Nur für diese Vorschauseite – im Portal kommt der Rahmen aus dem CMS. */
+  body{margin:0;background:#EDEFEC;color:#222;font-family:"Open Sans",Arial,sans-serif}
+  .seite{max-width:1180px;margin:0 auto;padding:0 16px 60px}
+  .balken{background:#2E7D32;color:#fff;padding:12px 0;margin-bottom:22px}
+  .balken .seite{padding-bottom:0;display:flex;align-items:center;gap:12px}
+  .balken b{font-size:19px;font-weight:800}
+  .balken span{font-size:13px;opacity:.85}
+  h1{font-size:30px;margin:22px 0 8px}
+  .lede{max-width:70ch;color:#4A4F47;margin:0 0 22px}
+  .hinweisbox{background:#E9F3E9;border-left:3px solid #2E7D32;padding:12px 15px;font-size:13.5px;
+    color:#4A4F47;margin:0 0 22px;border-radius:0 3px 3px 0}
+  .hinweisbox b{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:#2E7D32;margin-bottom:3px}
+  code{background:#fff;border:1px solid #D8DDD6;border-radius:2px;padding:1px 5px;font-size:12.5px}
+  @media (prefers-color-scheme: dark){
+    body{background:#12150F;color:#E7ECE3}
+    .balken{background:#0F1A10}
+    .lede{color:#B4BEAD}
+    .hinweisbox{background:#1D2A1C;color:#B4BEAD;border-left-color:#7CC47F}
+    .hinweisbox b{color:#7CC47F}
+    code{background:#1A1F17;border-color:#333B2F}
+  }
+</style>
+</head>
+<body>
+<div class="balken"><div class="seite"><b>BörsenNews</b><span>Vorschau der Modul-Einbindung</span></div></div>
+<div class="seite">
+  <h1>Depot-Vergleich 2026</h1>
+  <p class="lede">Diese Seite steht stellvertretend für eine CMS-Seite: Überschrift, Einleitung und Rahmen kommen aus dem Portal, alles ab hier ist das eingebettete Modul.</p>
+  <p class="hinweisbox"><b>Vorschau</b>Das Markup unterhalb wurde beim Build erzeugt und steht so im Quelltext – ohne JavaScript bleibt die vollständige Liste inklusive aller Details lesbar. Das Skript ergänzt Filter, Sortierung und Detailvergleich. Eingebunden wird es über <code>&lt;div data-bn-depotvergleich&gt;&lt;/div&gt;</code>. Die Angebots-Buttons zeigen auf <code>/go/{anbieter}</code> – diese Weiterleitung existiert erst auf dem Portal, in der Vorschau laufen sie ins Leere. Alle Konditionen sind Platzhalter.</p>
+
+<!--FRAGMENT-->
+
+</div>
+<script src="depotvergleich.js" defer></script>
+</body>
+</html>

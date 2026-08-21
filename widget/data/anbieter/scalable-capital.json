@@ -1,0 +1,73 @@
+{
+  "id": "scalable-capital",
+  "name": "Scalable Capital",
+  "betreiber": "Scalable Capital GmbH",
+  "position": 2,
+  "partner": true,
+  "markenfarbe": "#0A0F1C",
+  "wortmarke": "Scalable Capital",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "financeads",
+    "ziel_url": "https://de.scalable.capital/",
+    "aktiv_bis": "2026-12-31",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Sparplan",
+    "Zinsen"
+  ],
+  "flags": [
+    "sparplan",
+    "aktien",
+    "einsteiger",
+    "zinsen",
+    "krypto"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 0.99,
+    "order_hinweis": "Free Broker; PRIME+ 4,99 €/Monat mit 0 € Orders",
+    "xetra_order": "3,99 €",
+    "sparplan_kosten": "0 €",
+    "etf_sparplaene_kostenlos": 2500,
+    "etf_sparplaene_gesamt": 2700,
+    "aktien_sparplaene": 1500,
+    "mindestsparrate": "ab 1 €",
+    "sparplan_intervalle": [
+      "wöchentlich",
+      "monatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 2.3,
+    "handelsplaetze": [
+      "gettex",
+      "Xetra"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Fonds",
+      "Anleihen",
+      "Krypto"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop",
+      "Trailing-Stop"
+    ],
+    "kapest": true,
+    "wertpapierkredit": true,
+    "unterdepot": false,
+    "app_ios": 4.6,
+    "app_android": 4.1,
+    "ident": "Video / eID",
+    "depotbank": "Baader Bank AG",
+    "einlagensicherung": "gesetzl. + EdB",
+    "besonderheit": "Größte Auswahl kostenloser ETF-Sparpläne mit flexiblen Intervallen."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

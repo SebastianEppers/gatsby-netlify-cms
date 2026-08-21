@@ -1,0 +1,367 @@
+{
+  "kriterien": [
+    {
+      "id": "depotgebuehr",
+      "label": "Depotgebühr p. a.",
+      "gruppe": "kosten",
+      "typ": "waehrung",
+      "besser": "niedrig",
+      "anzeigen_in": [
+        "liste",
+        "karte",
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": true,
+      "filterbar": false,
+      "gewicht": 10,
+      "hinweis": "Jährliche Grundgebühr für die Depotführung.",
+      "pflichtfeld": true,
+      "kurzlabel": "Depotgebühr"
+    },
+    {
+      "id": "order_500",
+      "label": "Kosten pro Order (500 €)",
+      "gruppe": "kosten",
+      "typ": "waehrung",
+      "besser": "niedrig",
+      "anzeigen_in": [
+        "liste",
+        "karte",
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": true,
+      "filterbar": false,
+      "gewicht": 14,
+      "hinweis": "Gebühr für eine Inlandsorder über 500 € am günstigsten Handelsplatz.",
+      "pflichtfeld": true,
+      "kurzlabel": "Order 500 €",
+      "notiz_feld": "order_hinweis"
+    },
+    {
+      "id": "xetra_order",
+      "label": "Xetra-Order",
+      "gruppe": "kosten",
+      "typ": "text",
+      "besser": "neutral",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 0,
+      "hinweis": "Kosten einer Order über den Referenzmarkt Xetra.",
+      "pflichtfeld": false
+    },
+    {
+      "id": "sparplan_kosten",
+      "label": "Kosten ETF-Sparplan",
+      "gruppe": "sparplan",
+      "typ": "text",
+      "besser": "neutral",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 0,
+      "hinweis": "Ausführungsgebühr je Sparplanrate.",
+      "pflichtfeld": true
+    },
+    {
+      "id": "etf_sparplaene_kostenlos",
+      "label": "ETF-Sparpläne kostenlos",
+      "gruppe": "sparplan",
+      "typ": "zahl",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "liste",
+        "karte",
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": true,
+      "filterbar": false,
+      "gewicht": 14,
+      "hinweis": "Anzahl der ETF-Sparpläne ohne Ausführungsgebühr.",
+      "pflichtfeld": true,
+      "kurzlabel": "ETF-Sparpläne"
+    },
+    {
+      "id": "etf_sparplaene_gesamt",
+      "label": "ETF-Sparpläne gesamt",
+      "gruppe": "sparplan",
+      "typ": "zahl",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 4,
+      "hinweis": "Gesamtzahl sparplanfähiger ETFs.",
+      "pflichtfeld": true
+    },
+    {
+      "id": "aktien_sparplaene",
+      "label": "Aktien-Sparpläne",
+      "gruppe": "sparplan",
+      "typ": "zahl",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 5,
+      "hinweis": "Anzahl sparplanfähiger Einzelaktien.",
+      "pflichtfeld": false
+    },
+    {
+      "id": "mindestsparrate",
+      "label": "Mindestsparrate",
+      "gruppe": "sparplan",
+      "typ": "text",
+      "besser": "neutral",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 0,
+      "hinweis": "Kleinstmögliche Sparrate je Ausführung.",
+      "pflichtfeld": false
+    },
+    {
+      "id": "sparplan_intervalle",
+      "label": "Ausführungsintervalle",
+      "gruppe": "sparplan",
+      "typ": "liste",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 2,
+      "hinweis": "Mögliche Rhythmen der Sparplanausführung.",
+      "pflichtfeld": false
+    },
+    {
+      "id": "zinsen_guthaben",
+      "label": "Zinsen auf Guthaben",
+      "gruppe": "kosten",
+      "typ": "prozent",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "liste",
+        "karte",
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": true,
+      "filterbar": false,
+      "gewicht": 8,
+      "hinweis": "Verzinsung des Verrechnungskontos p. a.",
+      "pflichtfeld": true,
+      "kurzlabel": "Zinsen p. a."
+    },
+    {
+      "id": "handelsplaetze",
+      "label": "Handelsplätze",
+      "gruppe": "handel",
+      "typ": "liste",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 8,
+      "hinweis": "Verfügbare Börsen und außerbörsliche Handelspartner.",
+      "pflichtfeld": true
+    },
+    {
+      "id": "wertpapiere",
+      "label": "Verfügbare Wertpapiere",
+      "gruppe": "handel",
+      "typ": "liste",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 6,
+      "hinweis": "Handelbare Anlageklassen.",
+      "pflichtfeld": true
+    },
+    {
+      "id": "ordertypen",
+      "label": "Ordertypen",
+      "gruppe": "handel",
+      "typ": "liste",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 3,
+      "hinweis": "Unterstützte Orderzusätze.",
+      "pflichtfeld": false
+    },
+    {
+      "id": "kapest",
+      "label": "KapESt-Abführung",
+      "gruppe": "service",
+      "typ": "ja_nein",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 6,
+      "hinweis": "Automatische Abführung der Kapitalertragsteuer an das Finanzamt.",
+      "pflichtfeld": true
+    },
+    {
+      "id": "wertpapierkredit",
+      "label": "Wertpapierkredit",
+      "gruppe": "handel",
+      "typ": "ja_nein",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 2,
+      "hinweis": "Beleihung des Depots möglich.",
+      "pflichtfeld": false
+    },
+    {
+      "id": "unterdepot",
+      "label": "Unterdepot möglich",
+      "gruppe": "service",
+      "typ": "ja_nein",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 2,
+      "hinweis": "Mehrere Depots unter einem Zugang.",
+      "pflichtfeld": false
+    },
+    {
+      "id": "app_ios",
+      "label": "App-Bewertung iOS",
+      "gruppe": "service",
+      "typ": "note5",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 5,
+      "hinweis": "Durchschnittsbewertung im App Store.",
+      "pflichtfeld": false
+    },
+    {
+      "id": "app_android",
+      "label": "App-Bewertung Android",
+      "gruppe": "service",
+      "typ": "note5",
+      "besser": "hoch",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 5,
+      "hinweis": "Durchschnittsbewertung im Play Store.",
+      "pflichtfeld": false
+    },
+    {
+      "id": "ident",
+      "label": "Ident-Verfahren",
+      "gruppe": "service",
+      "typ": "text",
+      "besser": "neutral",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 0,
+      "hinweis": "Verfahren zur Legitimation bei der Depoteröffnung.",
+      "pflichtfeld": false
+    },
+    {
+      "id": "depotbank",
+      "label": "Depotführende Bank",
+      "gruppe": "service",
+      "typ": "text",
+      "besser": "neutral",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 0,
+      "hinweis": "Institut, das das Depot führt.",
+      "pflichtfeld": true
+    },
+    {
+      "id": "einlagensicherung",
+      "label": "Einlagensicherung",
+      "gruppe": "service",
+      "typ": "text",
+      "besser": "neutral",
+      "anzeigen_in": [
+        "matrix",
+        "detail"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 0,
+      "hinweis": "Absicherung des Guthabens auf dem Verrechnungskonto.",
+      "pflichtfeld": true
+    },
+    {
+      "id": "besonderheit",
+      "label": "Besonderheit",
+      "gruppe": "service",
+      "typ": "text",
+      "besser": "neutral",
+      "anzeigen_in": [
+        "matrix"
+      ],
+      "sortierbar": false,
+      "filterbar": false,
+      "gewicht": 0,
+      "hinweis": "Redaktionelle Einordnung in einem Satz.",
+      "pflichtfeld": false
+    }
+  ]
+}

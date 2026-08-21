@@ -1,0 +1,65 @@
+{
+  "id": "xtb",
+  "name": "XTB",
+  "betreiber": "XTB S.A.",
+  "position": 12,
+  "partner": false,
+  "markenfarbe": "#D42A2A",
+  "wortmarke": "XTB",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "",
+    "ziel_url": "https://www.xtb.com/de",
+    "aktiv_bis": "",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Trading",
+    "Ausland"
+  ],
+  "flags": [
+    "aktien",
+    "vieltrader",
+    "zinsen"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 0,
+    "order_hinweis": "bis 100.000 € Monatsumsatz, danach 0,2 %",
+    "xetra_order": "nicht möglich",
+    "sparplan_kosten": "–",
+    "etf_sparplaene_kostenlos": 0,
+    "etf_sparplaene_gesamt": 400,
+    "aktien_sparplaene": 0,
+    "mindestsparrate": "–",
+    "sparplan_intervalle": [],
+    "zinsen_guthaben": 2.0,
+    "handelsplaetze": [
+      "Auslandsbörsen (US, EU)",
+      "CFDs"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "CFDs"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop",
+      "Trailing-Stop"
+    ],
+    "kapest": false,
+    "wertpapierkredit": false,
+    "unterdepot": false,
+    "app_ios": 4.4,
+    "app_android": 4.3,
+    "ident": "Video",
+    "depotbank": "XTB S.A. (PL)",
+    "einlagensicherung": "poln. Einlagensicherung",
+    "besonderheit": "Provisionsfreier Zugang zu US-Aktien, aber ohne deutsche Steuerabführung."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

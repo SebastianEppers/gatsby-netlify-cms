@@ -1,0 +1,72 @@
+{
+  "id": "trade-republic",
+  "name": "Trade Republic",
+  "betreiber": "Trade Republic Bank GmbH",
+  "position": 3,
+  "partner": true,
+  "markenfarbe": "#111111",
+  "wortmarke": "Trade Republic",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "financeads",
+    "ziel_url": "https://www.traderepublic.com/",
+    "aktiv_bis": "2026-12-31",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Sparplan",
+    "Einsteiger"
+  ],
+  "flags": [
+    "sparplan",
+    "aktien",
+    "einsteiger",
+    "zinsen",
+    "krypto"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 1,
+    "order_hinweis": "Fremdkostenpauschale je Order",
+    "xetra_order": "nicht möglich",
+    "sparplan_kosten": "0 €",
+    "etf_sparplaene_kostenlos": 2400,
+    "etf_sparplaene_gesamt": 2400,
+    "aktien_sparplaene": 2600,
+    "mindestsparrate": "ab 1 €",
+    "sparplan_intervalle": [
+      "wöchentlich",
+      "monatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 2.0,
+    "handelsplaetze": [
+      "LS Exchange"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Anleihen",
+      "Derivate",
+      "Krypto"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop",
+      "Trailing-Stop"
+    ],
+    "kapest": true,
+    "wertpapierkredit": false,
+    "unterdepot": false,
+    "app_ios": 4.7,
+    "app_android": 4.5,
+    "ident": "Video",
+    "depotbank": "Trade Republic Bank GmbH",
+    "einlagensicherung": "gesetzl. + Solaris",
+    "besonderheit": "Sehr schlanke App, alles auf einen Handelsplatz reduziert."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

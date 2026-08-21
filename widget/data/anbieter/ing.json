@@ -1,0 +1,75 @@
+{
+  "id": "ing",
+  "name": "ING",
+  "betreiber": "ING-DiBa AG",
+  "position": 7,
+  "partner": true,
+  "markenfarbe": "#FF6200",
+  "wortmarke": "ING",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "financeads",
+    "ziel_url": "https://www.ing.de/",
+    "aktiv_bis": "2026-12-31",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Vollbank",
+    "Sparplan"
+  ],
+  "flags": [
+    "sparplan",
+    "aktien",
+    "einsteiger",
+    "service"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 4.9,
+    "order_hinweis": "+ 0,25 % vom Kurswert, max. 69,90 €",
+    "xetra_order": "ab 4,90 €",
+    "sparplan_kosten": "1,75 %",
+    "etf_sparplaene_kostenlos": 900,
+    "etf_sparplaene_gesamt": 2100,
+    "aktien_sparplaene": 600,
+    "mindestsparrate": "ab 1 €",
+    "sparplan_intervalle": [
+      "monatlich",
+      "zweimonatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 1.25,
+    "handelsplaetze": [
+      "Xetra",
+      "Tradegate",
+      "alle dt. Börsen",
+      "Auslandsbörsen"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Fonds",
+      "Anleihen",
+      "Derivate"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop",
+      "Trailing-Stop",
+      "OCO"
+    ],
+    "kapest": true,
+    "wertpapierkredit": true,
+    "unterdepot": false,
+    "app_ios": 4.6,
+    "app_android": 4.4,
+    "ident": "Video / PostIdent",
+    "depotbank": "ING-DiBa AG",
+    "einlagensicherung": "gesetzl. + BdB",
+    "besonderheit": "Große Auswahl kostenloser Sparpläne bei einer Vollbank."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

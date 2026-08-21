@@ -1,0 +1,77 @@
+{
+  "id": "comdirect",
+  "name": "comdirect",
+  "betreiber": "Commerzbank AG",
+  "position": 6,
+  "partner": true,
+  "markenfarbe": "#0A0A0A",
+  "wortmarke": "comdirect",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "financeads",
+    "ziel_url": "https://www.comdirect.de/",
+    "aktiv_bis": "2026-12-31",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Vollbank",
+    "Service"
+  ],
+  "flags": [
+    "aktien",
+    "einsteiger",
+    "service"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 3.9,
+    "order_hinweis": "Aktionspreis 12 Monate, danach 4,90 € + 0,25 %",
+    "xetra_order": "ab 4,90 €",
+    "sparplan_kosten": "1,5 %",
+    "etf_sparplaene_kostenlos": 200,
+    "etf_sparplaene_gesamt": 2100,
+    "aktien_sparplaene": 1000,
+    "mindestsparrate": "ab 25 €",
+    "sparplan_intervalle": [
+      "monatlich",
+      "zweimonatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 1.0,
+    "handelsplaetze": [
+      "Xetra",
+      "alle dt. Börsen",
+      "Tradegate",
+      "LS Exchange",
+      "Auslandsbörsen"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Fonds",
+      "Anleihen",
+      "Derivate",
+      "Zertifikate"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop",
+      "Trailing-Stop",
+      "OCO",
+      "Next-Order"
+    ],
+    "kapest": true,
+    "wertpapierkredit": true,
+    "unterdepot": true,
+    "app_ios": 4.5,
+    "app_android": 4.3,
+    "ident": "Video / PostIdent",
+    "depotbank": "Commerzbank AG",
+    "einlagensicherung": "gesetzl. + BdB",
+    "besonderheit": "Volles Bankpaket mit Girokonto, Beratung und Auslandsbörsen."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

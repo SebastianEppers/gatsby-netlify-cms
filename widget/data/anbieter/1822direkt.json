@@ -1,0 +1,68 @@
+{
+  "id": "1822direkt",
+  "name": "1822direkt",
+  "betreiber": "Frankfurter Sparkasse",
+  "position": 14,
+  "partner": false,
+  "markenfarbe": "#005CA9",
+  "wortmarke": "1822direkt",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "",
+    "ziel_url": "https://www.1822direkt.de/",
+    "aktiv_bis": "",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Vollbank"
+  ],
+  "flags": [
+    "aktien",
+    "service"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 4.9,
+    "order_hinweis": "+ 0,25 %, max. 49,90 €",
+    "xetra_order": "ab 4,90 €",
+    "sparplan_kosten": "1,5 %",
+    "etf_sparplaene_kostenlos": 100,
+    "etf_sparplaene_gesamt": 900,
+    "aktien_sparplaene": 150,
+    "mindestsparrate": "ab 25 €",
+    "sparplan_intervalle": [
+      "monatlich",
+      "zweimonatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 0.5,
+    "handelsplaetze": [
+      "Xetra",
+      "alle dt. Börsen",
+      "Tradegate"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Fonds",
+      "Anleihen"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop"
+    ],
+    "kapest": true,
+    "wertpapierkredit": false,
+    "unterdepot": false,
+    "app_ios": 3.8,
+    "app_android": 3.5,
+    "ident": "Video / PostIdent",
+    "depotbank": "Frankfurter Sparkasse",
+    "einlagensicherung": "Sicherungssystem der Sparkassen",
+    "besonderheit": "Solides Sparkassen-Depot mit Neukundenaktionen."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

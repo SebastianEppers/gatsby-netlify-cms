@@ -1,0 +1,69 @@
+{
+  "id": "dkb",
+  "name": "DKB",
+  "betreiber": "Deutsche Kreditbank AG",
+  "position": 11,
+  "partner": false,
+  "markenfarbe": "#0C4C8A",
+  "wortmarke": "DKB",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "",
+    "ziel_url": "https://www.dkb.de/",
+    "aktiv_bis": "",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Vollbank"
+  ],
+  "flags": [
+    "aktien",
+    "einsteiger",
+    "service"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 10,
+    "order_hinweis": "Festpreis je Order, unabhängig vom Volumen",
+    "xetra_order": "10 €",
+    "sparplan_kosten": "1,50 €",
+    "etf_sparplaene_kostenlos": 200,
+    "etf_sparplaene_gesamt": 1100,
+    "aktien_sparplaene": 300,
+    "mindestsparrate": "ab 50 €",
+    "sparplan_intervalle": [
+      "monatlich",
+      "zweimonatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 0.5,
+    "handelsplaetze": [
+      "Xetra",
+      "alle dt. Börsen",
+      "Tradegate"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Fonds",
+      "Anleihen"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop"
+    ],
+    "kapest": true,
+    "wertpapierkredit": false,
+    "unterdepot": false,
+    "app_ios": 4.5,
+    "app_android": 4.2,
+    "ident": "Video / eID",
+    "depotbank": "Deutsche Kreditbank AG",
+    "einlagensicherung": "gesetzl. + BdB",
+    "besonderheit": "Depot direkt am DKB-Girokonto, transparenter Festpreis."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}

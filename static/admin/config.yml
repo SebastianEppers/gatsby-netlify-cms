@@ -64,3 +64,212 @@ collections:
           - {label: Testimonials, name: testimonials, widget: list, fields: [{label: Quote, name: quote, widget: string}, {label: Author, name: author, widget: string}]}
           - {label: Full_image, name: full_image, widget: image}
           - {label: Pricing, name: pricing, widget: object, fields: [{label: Heading, name: heading, widget: string}, {label: Description, name: description, widget: string}, {label: Plans, name: plans, widget: list, fields: [{label: Plan, name: plan, widget: string}, {label: Price, name: price, widget: string}, {label: Description, name: description, widget: string}, {label: Items, name: items, widget: list}]}]}
+
+  # BNV-START – Depotvergleich, erzeugt von widget/build.js. Nicht von Hand ändern.
+  - name: "vergleich_anbieter"
+    label: "Depotvergleich · Anbieter"
+    label_singular: "Anbieter"
+    folder: "widget/data/anbieter"
+    extension: "json"
+    format: "json"
+    create: true
+    slug: "{{fields.id}}"
+    identifier_field: "name"
+    summary: "{{position}} · {{name}}"
+    sortable_fields: ["position", "name", "geprueft_am"]
+    media_folder: "/static/img/broker"
+    public_folder: "/img/broker"
+    fields:
+      - {label: "Kennung (URL-Teil, nicht mehr ändern)", name: "id", widget: "string", pattern: ["^[a-z0-9-]+$", "Nur Kleinbuchstaben, Ziffern und Bindestriche"]}
+      - {label: "Anbietername", name: "name", widget: "string"}
+      - {label: "Betreiber / Rechtsträger", name: "betreiber", widget: "string"}
+      - {label: "Position in der Empfehlung", name: "position", widget: "number", value_type: "int", min: 1, hint: "1 = Platz 1 in der Standardsortierung"}
+      - {label: "Partnerangebot (Kennzeichnung Anzeige)", name: "partner", widget: "boolean", default: false}
+      - {label: "Markenfarbe", name: "markenfarbe", widget: "color", allowInput: true}
+      - {label: "Wortmarke (Fallback ohne Logo)", name: "wortmarke", widget: "string", required: false}
+      - {label: "Logo", name: "logo", widget: "image", required: false, hint: "SVG bevorzugt, sonst PNG mit transparentem Hintergrund"}
+      - {label: "Quelle der Logo-Freigabe", name: "logo_quelle", widget: "string", required: false, hint: "Pflicht, sobald ein Logo hinterlegt ist – z. B. Presse-Bereich oder Partnerprogramm"}
+      - label: "Affiliate"
+        name: "affiliate"
+        widget: "object"
+        fields:
+          - {label: "Netzwerk", name: "netzwerk", widget: "string", required: false}
+          - {label: "Ziel-URL", name: "ziel_url", widget: "string", required: false, pattern: ["^(https://.*)?$", "Muss mit https:// beginnen"]}
+          - {label: "Aktiv bis", name: "aktiv_bis", widget: "string", required: false, hint: "JJJJ-MM-TT – danach führt der Link auf die Startseite des Anbieters"}
+          - {label: "Bonus-Text", name: "bonus_text", widget: "string", required: false}
+      - {label: "Schlagworte", name: "tags", widget: "list", required: false}
+      - {label: "Filterzuordnung", name: "flags", widget: "list", required: false, hint: "alle, sparplan, aktien, einsteiger, vieltrader, zinsen, krypto, service"}
+      - label: "Werte je Kriterium"
+        name: "werte"
+        widget: "object"
+        collapsed: false
+        fields:
+          - label: "Depotgebühr p. a."
+            name: "depotgebuehr"
+            widget: "number"
+            required: true
+            value_type: "float"
+            step: 0.01
+            hint: "Jährliche Grundgebühr für die Depotführung."
+          - label: "Kosten pro Order (500 €)"
+            name: "order_500"
+            widget: "number"
+            required: true
+            value_type: "float"
+            step: 0.01
+            hint: "Gebühr für eine Inlandsorder über 500 € am günstigsten Handelsplatz."
+          - label: "Xetra-Order"
+            name: "xetra_order"
+            widget: "string"
+            required: false
+            hint: "Kosten einer Order über den Referenzmarkt Xetra."
+          - label: "Zinsen auf Guthaben"
+            name: "zinsen_guthaben"
+            widget: "number"
+            required: true
+            value_type: "float"
+            step: 0.01
+            hint: "Verzinsung des Verrechnungskontos p. a."
+          - {label: "Erläuterung zu Kosten pro Order (500 €)", name: "order_hinweis", widget: "string", required: false}
+          - label: "Kosten ETF-Sparplan"
+            name: "sparplan_kosten"
+            widget: "string"
+            required: true
+            hint: "Ausführungsgebühr je Sparplanrate."
+          - label: "ETF-Sparpläne kostenlos"
+            name: "etf_sparplaene_kostenlos"
+            widget: "number"
+            required: true
+            value_type: "int"
+            hint: "Anzahl der ETF-Sparpläne ohne Ausführungsgebühr."
+          - label: "ETF-Sparpläne gesamt"
+            name: "etf_sparplaene_gesamt"
+            widget: "number"
+            required: true
+            value_type: "int"
+            hint: "Gesamtzahl sparplanfähiger ETFs."
+          - label: "Aktien-Sparpläne"
+            name: "aktien_sparplaene"
+            widget: "number"
+            required: false
+            value_type: "int"
+            hint: "Anzahl sparplanfähiger Einzelaktien."
+          - label: "Mindestsparrate"
+            name: "mindestsparrate"
+            widget: "string"
+            required: false
+            hint: "Kleinstmögliche Sparrate je Ausführung."
+          - label: "Ausführungsintervalle"
+            name: "sparplan_intervalle"
+            widget: "list"
+            required: false
+            hint: "Mögliche Rhythmen der Sparplanausführung."
+          - label: "Handelsplätze"
+            name: "handelsplaetze"
+            widget: "list"
+            required: true
+            hint: "Verfügbare Börsen und außerbörsliche Handelspartner."
+          - label: "Verfügbare Wertpapiere"
+            name: "wertpapiere"
+            widget: "list"
+            required: true
+            hint: "Handelbare Anlageklassen."
+          - label: "Ordertypen"
+            name: "ordertypen"
+            widget: "list"
+            required: false
+            hint: "Unterstützte Orderzusätze."
+          - label: "Wertpapierkredit"
+            name: "wertpapierkredit"
+            widget: "boolean"
+            required: false
+            default: false
+            hint: "Beleihung des Depots möglich."
+          - label: "KapESt-Abführung"
+            name: "kapest"
+            widget: "boolean"
+            required: true
+            default: false
+            hint: "Automatische Abführung der Kapitalertragsteuer an das Finanzamt."
+          - label: "Unterdepot möglich"
+            name: "unterdepot"
+            widget: "boolean"
+            required: false
+            default: false
+            hint: "Mehrere Depots unter einem Zugang."
+          - label: "App-Bewertung iOS"
+            name: "app_ios"
+            widget: "number"
+            required: false
+            value_type: "float"
+            step: 0.01
+            hint: "Durchschnittsbewertung im App Store."
+          - label: "App-Bewertung Android"
+            name: "app_android"
+            widget: "number"
+            required: false
+            value_type: "float"
+            step: 0.01
+            hint: "Durchschnittsbewertung im Play Store."
+          - label: "Ident-Verfahren"
+            name: "ident"
+            widget: "string"
+            required: false
+            hint: "Verfahren zur Legitimation bei der Depoteröffnung."
+          - label: "Depotführende Bank"
+            name: "depotbank"
+            widget: "string"
+            required: true
+            hint: "Institut, das das Depot führt."
+          - label: "Einlagensicherung"
+            name: "einlagensicherung"
+            widget: "string"
+            required: true
+            hint: "Absicherung des Guthabens auf dem Verrechnungskonto."
+          - label: "Besonderheit"
+            name: "besonderheit"
+            widget: "string"
+            required: false
+            hint: "Redaktionelle Einordnung in einem Satz."
+      - {label: "Geprüft am", name: "geprueft_am", widget: "string", hint: "JJJJ-MM-TT"}
+      - {label: "Quelle der Angaben", name: "quelle", widget: "string", required: false}
+      - {label: "Note manuell überschreiben", name: "note_override", widget: "number", value_type: "float", required: false, hint: "Leer lassen – nur im Ausnahmefall, Grund in der Quelle vermerken"}
+
+  - name: "vergleich_konfiguration"
+    label: "Depotvergleich · Kriterien & Einstellungen"
+    files:
+      - name: "kriterien"
+        label: "Vergleichskriterien"
+        file: "widget/data/kriterien.json"
+        fields:
+          - label: "Kriterien"
+            name: "kriterien"
+            widget: "list"
+            summary: "{{label}} ({{gruppe}}, Gewicht {{gewicht}})"
+            fields:
+              - {label: "Kennung", name: "id", widget: "string", pattern: ["^[a-z0-9_]+$", "Nur Kleinbuchstaben, Ziffern und Unterstriche"]}
+              - {label: "Bezeichnung", name: "label", widget: "string"}
+              - {label: "Kurzbezeichnung (Tabellenkopf)", name: "kurzlabel", widget: "string", required: false}
+              - {label: "Gruppe", name: "gruppe", widget: "select", options: [{label: "Kosten", value: "kosten"}, {label: "Sparplan-Angebot", value: "sparplan"}, {label: "Handel", value: "handel"}, {label: "Service & Sicherheit", value: "service"}]}
+              - {label: "Typ", name: "typ", widget: "select", options: ["waehrung", "prozent", "zahl", "note5", "ja_nein", "liste", "text"]}
+              - {label: "Besser ist", name: "besser", widget: "select", options: ["hoch", "niedrig", "neutral"]}
+              - {label: "Anzeigen in", name: "anzeigen_in", widget: "select", multiple: true, options: ["karte", "liste", "matrix", "detail"]}
+              - {label: "Sortierbar", name: "sortierbar", widget: "boolean", default: false}
+              - {label: "Filterbar", name: "filterbar", widget: "boolean", default: false}
+              - {label: "Gewicht in der Testnote", name: "gewicht", widget: "number", value_type: "int", min: 0, max: 20, hint: "0 = fließt nicht in die Note ein. Freitext-Kriterien werden immer ignoriert."}
+              - {label: "Pflichtfeld", name: "pflichtfeld", widget: "boolean", default: false}
+              - {label: "Erklärung (Tooltip)", name: "hinweis", widget: "string", required: false}
+              - {label: "Feld für Zusatzhinweis", name: "notiz_feld", widget: "string", required: false}
+      - name: "einstellungen"
+        label: "Grundeinstellungen"
+        file: "widget/data/einstellungen.json"
+        fields:
+          - {label: "Titel", name: "titel", widget: "string"}
+          - {label: "Konditionen geprüft am", name: "stand", widget: "string", hint: "JJJJ-MM-TT"}
+          - {label: "Standardsortierung", name: "standard_sortierung", widget: "string"}
+          - {label: "Anbieter im Detailvergleich", name: "max_vergleich", widget: "number", value_type: "int", min: 2, max: 6}
+          - {label: "Basis der Weiterleitung", name: "redirect_basis", widget: "string"}
+          - {label: "Seitenkennung fürs Tracking", name: "seiten_kennung", widget: "string"}
+          - {label: "Werbehinweis", name: "werbehinweis", widget: "text"}
+          - {label: "Prüffrist in Tagen", name: "prueffrist_tage", widget: "number", value_type: "int"}
+  # BNV-END

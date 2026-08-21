@@ -1,0 +1,73 @@
+{
+  "id": "consorsbank",
+  "name": "Consorsbank",
+  "betreiber": "BNP Paribas S.A.",
+  "position": 8,
+  "partner": false,
+  "markenfarbe": "#0084C8",
+  "wortmarke": "Consorsbank",
+  "logo": null,
+  "logo_quelle": null,
+  "affiliate": {
+    "netzwerk": "",
+    "ziel_url": "https://www.consorsbank.de/",
+    "aktiv_bis": "",
+    "bonus_text": ""
+  },
+  "tags": [
+    "Vollbank"
+  ],
+  "flags": [
+    "sparplan",
+    "aktien",
+    "service"
+  ],
+  "werte": {
+    "depotgebuehr": 0,
+    "order_500": 4.95,
+    "order_hinweis": "+ 0,25 % vom Kurswert, max. 69 €",
+    "xetra_order": "ab 4,95 €",
+    "sparplan_kosten": "1,5 %",
+    "etf_sparplaene_kostenlos": 400,
+    "etf_sparplaene_gesamt": 1900,
+    "aktien_sparplaene": 700,
+    "mindestsparrate": "ab 10 €",
+    "sparplan_intervalle": [
+      "monatlich",
+      "zweimonatlich",
+      "quartalsweise"
+    ],
+    "zinsen_guthaben": 1.0,
+    "handelsplaetze": [
+      "Xetra",
+      "Tradegate",
+      "alle dt. Börsen",
+      "Auslandsbörsen"
+    ],
+    "wertpapiere": [
+      "Aktien",
+      "ETFs",
+      "Fonds",
+      "Anleihen",
+      "Derivate"
+    ],
+    "ordertypen": [
+      "Limit",
+      "Stop",
+      "Trailing-Stop",
+      "OCO"
+    ],
+    "kapest": true,
+    "wertpapierkredit": true,
+    "unterdepot": true,
+    "app_ios": 4.4,
+    "app_android": 4.1,
+    "ident": "Video / PostIdent",
+    "depotbank": "BNP Paribas S.A.",
+    "einlagensicherung": "gesetzl. + BdB",
+    "besonderheit": "Klassisches Direktbank-Depot mit Wertpapierkredit."
+  },
+  "geprueft_am": "2026-08-18",
+  "quelle": "Preis- und Leistungsverzeichnis, Stand 08/2026",
+  "note_override": null
+}
