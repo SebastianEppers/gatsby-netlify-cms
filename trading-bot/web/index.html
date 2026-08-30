@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent Trading Simulation</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%93%88%3C/text%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --panel-2: #fbfcfd;
+        --ink: #14181f;
+        --muted: #5c6673;
+        --line: #dfe3e8;
+        --pos: #0f8a4f;
+        --neg: #c0362c;
+        --accent: #2f5bd0;
+        --warn: #a86a00;
+        --radius: 10px;
+        --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1216;
+          --panel: #171b21;
+          --panel-2: #1d222a;
+          --ink: #e6e9ee;
+          --muted: #9aa4b2;
+          --line: #2a313b;
+          --pos: #3ecf8e;
+          --neg: #f0715f;
+          --accent: #7aa2f7;
+          --warn: #e0a54a;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      h1 { font-size: 15px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+      .spacer { flex: 1; }
+      .badge {
+        font: 600 11px/1 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 5px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+      }
+      .badge.sim { color: var(--accent); border-color: currentColor; }
+      .badge.live { color: var(--neg); border-color: currentColor; }
+      .badge.halt { color: var(--warn); border-color: currentColor; }
+      button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      main { padding: 20px; display: grid; gap: 16px; max-width: 1400px; margin: 0 auto; }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      section > h2 {
+        margin: 0;
+        padding: 11px 16px;
+        font-size: 12px;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+      }
+      .body { padding: 16px; }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1px;
+        background: var(--line);
+      }
+      .tile { background: var(--panel); padding: 14px 16px; }
+      .tile .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+      .tile .v { font: 600 22px/1.3 var(--mono); letter-spacing: -0.02em; margin-top: 3px; }
+      .tile .s { font-size: 12px; color: var(--muted); }
+      .pos { color: var(--pos); }
+      .neg { color: var(--neg); }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th {
+        text-align: left;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        font-weight: 600;
+        padding: 8px 16px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      td { padding: 9px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      tr:last-child td { border-bottom: 0; }
+      td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+      .scroll { overflow-x: auto; }
+      .empty { padding: 24px 16px; color: var(--muted); text-align: center; font-size: 13px; }
+      details { border-bottom: 1px solid var(--line); }
+      details:last-child { border-bottom: 0; }
+      summary { padding: 11px 16px; cursor: pointer; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+      summary::-webkit-details-marker { display: none; }
+      summary::before { content: "▸"; color: var(--muted); font-size: 11px; }
+      details[open] > summary::before { content: "▾"; }
+      .when { font: 12px/1 var(--mono); color: var(--muted); }
+      .detail { padding: 4px 16px 16px 32px; display: grid; gap: 14px; }
+      .stance { font: 600 11px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); }
+      .s-strong_buy, .s-buy { color: var(--pos); border-color: currentColor; }
+      .s-sell, .s-reduce { color: var(--neg); border-color: currentColor; }
+      .s-hold { color: var(--muted); }
+      .agent { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+      .quiet { color: var(--muted); }
+      .bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; min-width: 60px; }
+      .bar > i { display: block; height: 100%; background: var(--accent); }
+      .chart { width: 100%; height: 240px; display: block; }
+      .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); padding: 0 16px 12px; }
+      code { font-family: var(--mono); font-size: 12px; }
+      .err { color: var(--neg); padding: 12px 16px; font-size: 13px; }
+      .notice {
+        margin: 0;
+        padding: 10px 20px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in srgb, var(--warn) 12%, var(--panel));
+        color: var(--ink);
+      }
+      .notice.error { background: color-mix(in srgb, var(--neg) 14%, var(--panel)); }
+      .notice code { opacity: 0.85; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Agent Trading Simulation</h1>
+      <span class="badge" id="modeBadge">…</span>
+      <span class="badge halt" id="demoBadge" hidden>Demo data — fabricated</span>
+      <span class="badge" id="haltBadge" hidden></span>
+      <span class="spacer"></span>
+      <span class="when" id="updated"></span>
+      <button id="dryRunBtn">Dry-run cycle</button>
+      <button id="runBtn">Run cycle</button>
+    </header>
+    <div class="notice" id="notice" hidden></div>
+
+    <main>
+      <section>
+        <h2>Simulated portfolio</h2>
+        <div class="tiles" id="tiles"></div>
+      </section>
+
+      <section>
+        <h2>Equity curve</h2>
+        <svg class="chart" id="chart" preserveAspectRatio="none" role="img" aria-label="Simulated portfolio value over time"></svg>
+        <div class="legend" id="chartLegend"></div>
+      </section>
+
+      <section>
+        <h2>Open positions</h2>
+        <div class="scroll" id="positions"></div>
+      </section>
+
+      <section>
+        <h2>Agent scorecard</h2>
+        <div class="scroll" id="scorecard"></div>
+      </section>
+
+      <section>
+        <h2>Cycles</h2>
+        <div id="cycles"></div>
+      </section>
+
+      <section>
+        <h2>Simulated fills</h2>
+        <div class="scroll" id="fills"></div>
+      </section>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      const num = (v, d = 2) => (typeof v === 'number' && isFinite(v) ? v.toFixed(d) : '—');
+      const pct = (v, d = 2) => (typeof v === 'number' && isFinite(v) ? `${v >= 0 ? '+' : ''}${v.toFixed(d)}%` : '—');
+      const sign = (v) => (typeof v !== 'number' || !isFinite(v) ? '' : v > 0 ? 'pos' : v < 0 ? 'neg' : '');
+      const when = (ts) => (ts ? new Date(ts).toLocaleString() : '—');
+
+      let ccy = '';
+
+      async function get(path) {
+        const res = await fetch(path, { headers: { accept: 'application/json' } });
+        if (!res.ok) throw new Error(`${path} → ${res.status}`);
+        return res.json();
+      }
+
+      function renderTiles(o) {
+        const s = o.sim;
+        ccy = s.currency;
+        const unrealized = s.positions.reduce((a, p) => a + (p.lastMark - p.averagePrice) * p.quantity, 0);
+        const tiles = [
+          { k: 'Total value', v: `${num(s.totalValue)} ${s.currency}`, s: `started ${num(s.initialCash)}`, c: '' },
+          { k: 'Return', v: pct(s.returnPct), s: `since ${when(s.startedAt).split(',')[0]}`, c: sign(s.returnPct) },
+          { k: 'Max drawdown', v: `-${num(s.maxDrawdownPct)}%`, s: 'peak to trough', c: s.maxDrawdownPct > 0 ? 'neg' : '' },
+          { k: 'Cash', v: num(s.cash), s: `${num((s.cash / (s.totalValue || 1)) * 100, 0)}% of book`, c: '' },
+          { k: 'Unrealised', v: num(unrealized), s: `${s.positions.length} position(s)`, c: sign(unrealized) },
+          { k: 'Realised', v: num(s.realizedPnl), s: `${s.tradeCount} fill(s)`, c: sign(s.realizedPnl) },
+        ];
+        $('tiles').innerHTML = tiles
+          .map(
+            (t) =>
+              `<div class="tile"><div class="k">${esc(t.k)}</div><div class="v ${t.c}">${esc(t.v)}</div><div class="s">${esc(t.s)}</div></div>`,
+          )
+          .join('');
+
+        const mode = $('modeBadge');
+        mode.textContent = o.mode === 'live' ? 'LIVE' : 'Simulation';
+        mode.className = `badge ${o.mode === 'live' ? 'live' : 'sim'}`;
+        $('demoBadge').hidden = !o.demo;
+
+        const halt = $('haltBadge');
+        const reason = o.killSwitch ? 'Kill switch on' : o.dayState?.halted ? 'Halted — daily drawdown' : null;
+        halt.hidden = !reason;
+        if (reason) {
+          halt.textContent = reason;
+          halt.className = 'badge halt';
+        }
+        const blocked = o.runBlockedReason || null;
+        for (const id of ['runBtn', 'dryRunBtn']) {
+          $(id).disabled = o.cycleRunning || Boolean(blocked);
+          $(id).title = blocked ?? '';
+        }
+        $('updated').textContent = o.cycleRunning ? 'cycle running…' : `updated ${new Date().toLocaleTimeString()}`;
+
+        // A failed cycle must be visible here, not just in the terminal.
+        const notice = $('notice');
+        if (o.lastError) {
+          notice.hidden = false;
+          notice.className = 'notice error';
+          notice.innerHTML = `<strong>Last cycle failed</strong> at ${esc(when(o.lastError.ts))} — <code>${esc(o.lastError.message)}</code>`;
+        } else if (blocked) {
+          notice.hidden = false;
+          notice.className = 'notice';
+          notice.innerHTML = `<strong>Cycles are not available.</strong> ${esc(blocked)}`;
+        } else {
+          notice.hidden = true;
+        }
+      }
+
+      function renderChart(points, initial) {
+        const svg = $('chart');
+        if (!points || points.length < 2) {
+          svg.innerHTML = `<text x="16" y="28" fill="currentColor" opacity="0.55" font-size="13">Not enough cycles yet — the curve appears after the second cycle.</text>`;
+          $('chartLegend').textContent = '';
+          return;
+        }
+        const W = 1000;
+        const H = 240;
+        const pad = { t: 16, r: 12, b: 22, l: 56 };
+        const values = points.map((p) => p.total).concat([initial]);
+        const lo = Math.min(...values);
+        const hi = Math.max(...values);
+        const span = hi - lo || Math.abs(hi) || 1;
+        const y = (v) => pad.t + (H - pad.t - pad.b) * (1 - (v - lo + span * 0.08) / (span * 1.16));
+        const x = (i) => pad.l + ((W - pad.l - pad.r) * i) / (points.length - 1);
+
+        const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.total).toFixed(1)}`).join(' ');
+        const area = `${line} L${x(points.length - 1).toFixed(1)},${H - pad.b} L${pad.l},${H - pad.b} Z`;
+        const last = points[points.length - 1].total;
+        const up = last >= initial;
+        const stroke = up ? 'var(--pos)' : 'var(--neg)';
+
+        const ticks = [hi, (hi + lo) / 2, lo]
+          .map(
+            (v) =>
+              `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/>` +
+              `<text x="${pad.l - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--mono)">${v.toFixed(0)}</text>`,
+          )
+          .join('');
+
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.innerHTML = `
+          <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${stroke}" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="${stroke}" stop-opacity="0"/>
+          </linearGradient></defs>
+          ${ticks}
+          <line x1="${pad.l}" x2="${W - pad.r}" y1="${y(initial).toFixed(1)}" y2="${y(initial).toFixed(1)}"
+                stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4" opacity="0.7"/>
+          <path d="${area}" fill="url(#fade)"/>
+          <path d="${line}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="${x(points.length - 1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="3.5" fill="${stroke}"/>`;
+
+        $('chartLegend').innerHTML =
+          `<span>${points.length} cycles</span><span>dashed line = starting capital (${initial.toFixed(0)} ${esc(ccy)})</span>` +
+          `<span>${esc(when(points[0].ts))} → ${esc(when(points[points.length - 1].ts))}</span>`;
+      }
+
+      function renderPositions(positions) {
+        if (!positions.length) {
+          $('positions').innerHTML = `<div class="empty">No open positions — the book is all cash.</div>`;
+          return;
+        }
+        const rows = positions
+          .map((p) => {
+            const value = p.quantity * p.lastMark;
+            const un = (p.lastMark - p.averagePrice) * p.quantity;
+            const unPct = p.averagePrice > 0 ? ((p.lastMark - p.averagePrice) / p.averagePrice) * 100 : 0;
+            return `<tr>
+              <td><code>${esc(p.symbol)}</code></td>
+              <td class="num">${num(p.quantity, 0)}</td>
+              <td class="num">${num(p.averagePrice)}</td>
+              <td class="num">${num(p.lastMark)}</td>
+              <td class="num">${num(value)}</td>
+              <td class="num ${sign(un)}">${num(un)}</td>
+              <td class="num ${sign(unPct)}">${pct(unPct)}</td>
+              <td class="num ${sign(p.realizedPnl)}">${num(p.realizedPnl)}</td>
+            </tr>`;
+          })
+          .join('');
+        $('positions').innerHTML = `<table><thead><tr>
+          <th>Instrument</th><th class="num">Qty</th><th class="num">Avg cost</th><th class="num">Mark</th>
+          <th class="num">Value</th><th class="num">Unrealised</th><th class="num">%</th><th class="num">Realised</th>
+        </tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      function renderScorecard(data) {
+        const scores = data.scores || [];
+        if (!scores.length) {
+          $('scorecard').innerHTML = `<div class="empty">No scored calls yet. Each opinion is scored ${data.horizonDays} calendar days after it was made.</div>`;
+          return;
+        }
+        // null means "no sample", which is not the same as 0% and must not
+        // render as though the agent were always wrong.
+        const rate = (v) => (typeof v === 'number' ? `${(v * 100).toFixed(0)}%` : '—');
+        const rows = scores
+          .map((s) => {
+            const hasHit = typeof s.hitRate === 'number';
+            const hit = hasHit ? s.hitRate * 100 : 0;
+            return `<tr>
+              <td>${esc(s.agentName)}${s.resolved === 0 ? ' <span class="quiet">(no scored calls yet)</span>' : ''}</td>
+              <td class="num">${s.resolved}</td>
+              <td class="num quiet">${s.pending}</td>
+              <td class="num">${rate(s.hitRate)}</td>
+              <td>${hasHit ? `<div class="bar"><i style="width:${Math.max(0, Math.min(100, hit)).toFixed(0)}%"></i></div>` : ''}</td>
+              <td class="num ${sign(s.avgSignedReturnPct)}">${pct(s.avgSignedReturnPct)}</td>
+              <td class="num ${sign(s.convictionWeightedReturnPct)}">${pct(s.convictionWeightedReturnPct)}</td>
+              <td class="num">${s.highConvictionCount === 0 ? '—' : rate(s.highConvictionHitRate)}<span class="quiet">${s.highConvictionCount ? ` (${s.highConvictionCount})` : ''}</span></td>
+            </tr>`;
+          })
+          .join('');
+        $('scorecard').innerHTML =
+          `<table><thead><tr>
+            <th>Agent</th><th class="num">Scored</th><th class="num">Pending</th><th class="num">Right</th><th></th>
+            <th class="num">Avg return</th><th class="num">Conviction-wtd</th><th class="num">High-conv. right</th>
+          </tr></thead><tbody>${rows}</tbody></table>
+          <div class="legend">Return is measured in the direction the agent called, ${data.horizonDays} calendar days out.
+          "High-conv. right" covers calls made with conviction ≥ 0.70, with the count in brackets — if it is not above the plain hit rate, that agent's conviction number carries no information. A dash means there is no sample yet.</div>`;
+      }
+
+      function renderCycles(cycles) {
+        if (!cycles.length) {
+          $('cycles').innerHTML = `<div class="empty">No cycles recorded yet. Run one to get started.</div>`;
+          return;
+        }
+        $('cycles').innerHTML = cycles
+          .map((entry) => {
+            const c = entry.payload || {};
+            const trades = (c.decision?.trades || []).filter((t) => t.action !== 'hold');
+            const accepted = (c.verdicts || []).filter((v) => v.status === 'accepted');
+            const rejected = (c.verdicts || []).filter((v) => v.status === 'rejected');
+            const headline = trades.length
+              ? trades.map((t) => `${t.action} ${t.quantity} ${t.symbol}`).join(', ')
+              : 'no trades proposed';
+
+            const opinions = (c.reports || [])
+              .map(
+                (r) =>
+                  `<div><div class="agent">${esc(r.agentName)}</div>
+                   <div class="quiet" style="margin-bottom:6px">${esc(r.marketView)}</div>
+                   ${(r.opinions || [])
+                     .map(
+                       (o) =>
+                         `<div style="margin-bottom:6px"><span class="stance s-${esc(o.stance)}">${esc(o.stance)}</span>
+                          <code>${esc(o.symbol)}</code> <span class="quiet">conviction ${num(o.conviction)}, target ${num(o.suggestedWeightPct, 1)}%</span>
+                          <div>${esc(o.thesis)}</div>
+                          <div class="quiet">Invalidation: ${esc(o.invalidation)}</div></div>`,
+                     )
+                     .join('')}</div>`,
+              )
+              .join('');
+
+            const verdictRows = (c.verdicts || [])
+              .map((v) =>
+                v.status === 'accepted'
+                  ? `<tr><td class="pos">accepted</td><td><code>${esc(v.order.symbol)}</code></td>
+                     <td>${esc(v.order.side)} ${num(v.order.quantity, 0)} ${esc(v.order.type)}</td>
+                     <td class="quiet">${esc((v.adjustments || []).join(' ') || '—')}</td></tr>`
+                  : `<tr><td class="neg">rejected</td><td><code>${esc(v.trade.symbol)}</code></td>
+                     <td>${esc(v.trade.action)} ${num(v.trade.quantity, 0)}</td>
+                     <td class="quiet">${esc(v.reason)}</td></tr>`,
+              )
+              .join('');
+
+            return `<details>
+              <summary>
+                <span class="when">${esc(when(entry.ts))}</span>
+                <strong>${esc(headline)}</strong>
+                <span class="quiet">consensus ${num(c.decision?.consensus)} · ${accepted.length} accepted · ${rejected.length} rejected${c.dryRun ? ' · dry run' : ''}${c.revised ? ' · revised after risk review' : ''}</span>
+              </summary>
+              <div class="detail">
+                <div><strong>Portfolio manager</strong><div>${esc(c.decision?.portfolioComment)}</div></div>
+                ${
+                  verdictRows
+                    ? `<div class="scroll"><table><thead><tr><th>Risk engine</th><th>Instrument</th><th>Order</th><th>Note</th></tr></thead><tbody>${verdictRows}</tbody></table></div>`
+                    : ''
+                }
+                <div><strong>Risk officer — ${esc(c.riskReview?.verdict ?? 'n/a')}</strong>
+                  <div>${esc(c.riskReview?.summary ?? '')}</div></div>
+                <div><strong>Panel</strong>${opinions}</div>
+                <div class="quiet">Tokens: ${c.usage?.inputTokens ?? 0} in / ${c.usage?.outputTokens ?? 0} out (${c.usage?.cacheReadTokens ?? 0} cached)</div>
+              </div>
+            </details>`;
+          })
+          .join('');
+      }
+
+      function renderFills(fills) {
+        if (!fills.length) {
+          $('fills').innerHTML = `<div class="empty">No fills yet.</div>`;
+          return;
+        }
+        const rows = fills
+          .map(
+            (f) => `<tr>
+              <td class="when">${esc(when(f.ts))}</td>
+              <td class="${f.side === 'buy' ? 'pos' : 'neg'}">${esc(f.side)}</td>
+              <td><code>${esc(f.symbol)}</code></td>
+              <td class="num">${num(f.quantity, 0)}</td>
+              <td class="num">${num(f.price, 4)}</td>
+              <td class="num quiet">${num(f.commission)}</td>
+              <td class="num ${sign(f.cashDelta)}">${num(f.cashDelta)}</td>
+              <td class="num ${sign(f.realizedPnl)}">${f.side === 'sell' ? num(f.realizedPnl) : '—'}</td>
+            </tr>`,
+          )
+          .join('');
+        $('fills').innerHTML = `<table><thead><tr>
+          <th>Time</th><th>Side</th><th>Instrument</th><th class="num">Qty</th><th class="num">Price</th>
+          <th class="num">Fee</th><th class="num">Cash</th><th class="num">Realised</th>
+        </tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      async function refresh() {
+        try {
+          const [overview, cycles, scorecard] = await Promise.all([
+            get('/api/overview'),
+            get('/api/cycles?limit=25'),
+            get('/api/scorecard'),
+          ]);
+          renderTiles(overview);
+          renderChart(overview.sim.equityCurve, overview.sim.initialCash);
+          renderPositions(overview.sim.positions);
+          renderScorecard(scorecard);
+          renderCycles(cycles.cycles);
+          renderFills(overview.sim.fills);
+        } catch (err) {
+          $('updated').textContent = `error: ${err.message}`;
+        }
+      }
+
+      async function trigger(dryRun) {
+        $('runBtn').disabled = $('dryRunBtn').disabled = true;
+        $('updated').textContent = 'starting cycle…';
+        try {
+          const res = await fetch(`/api/cycle${dryRun ? '?dryRun=1' : ''}`, { method: 'POST' });
+          if (!res.ok) {
+            const { error } = await res.json();
+            const notice = $('notice');
+            notice.hidden = false;
+            notice.className = 'notice error';
+            notice.textContent = error;
+          }
+        } catch (err) {
+          $('updated').textContent = err.message;
+        }
+        setTimeout(refresh, 1500);
+      }
+
+      $('runBtn').addEventListener('click', () => trigger(false));
+      $('dryRunBtn').addEventListener('click', () => trigger(true));
+      refresh();
+      setInterval(refresh, 15000);
+    </script>
+  </body>
+</html>
